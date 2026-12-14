@@ -3376,9 +3376,9 @@ When the student submits answers:
 
 Use clear headings, numbering and proper spacing.
 `;
-        aiUserInput.value = practicePrompt;
+      aiUserInput.value = practicePrompt;
 
-        await sendAIMessage();
+await sendAIMessage(practicePrompt);
 
     });
 
