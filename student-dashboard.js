@@ -2372,7 +2372,7 @@ function getAIMessagesRef(conversationId) {
 
 
 // ======================================================
-// 3. DISPLAY AI MESSAGES - UPGRADED
+// 3. DISPLAY AI MESSAGES - WITH READ ALOUD
 // ======================================================
 
 function displayAIMessage(message, sender) {
@@ -2435,9 +2435,7 @@ function displayAIMessage(message, sender) {
                 copyButton.innerHTML = '<i class="fas fa-check"></i> Copied';
 
                 setTimeout(() => {
-
                     copyButton.innerHTML = '<i class="fas fa-copy"></i> Copy';
-
                 }, 2000);
 
             } catch (error) {
@@ -2453,12 +2451,102 @@ function displayAIMessage(message, sender) {
         messageFooter.appendChild(copyButton);
 
 
+        // READ ALOUD BUTTON
+        const readButton = document.createElement("button");
+
+        readButton.className = "ai-message-action";
+
+        readButton.innerHTML = '<i class="fas fa-volume-up"></i> Read Aloud';
+
+        readButton.title = "Listen to AI response";
+
+        readButton.addEventListener("click", () => {
+
+            if (!("speechSynthesis" in window)) {
+
+                alert("Your browser does not support text-to-speech.");
+
+                return;
+
+            }
+
+            // STOP IF THIS MESSAGE IS ALREADY PLAYING
+            if (
+                window.speechSynthesis.speaking &&
+                readButton.dataset.playing === "true"
+            ) {
+
+                window.speechSynthesis.cancel();
+
+                readButton.dataset.playing = "false";
+
+                readButton.innerHTML =
+                    '<i class="fas fa-volume-up"></i> Read Aloud';
+
+                return;
+
+            }
+
+            // STOP ANY PREVIOUS SPEECH
+            window.speechSynthesis.cancel();
+
+            // RESET OTHER READ BUTTONS
+            document.querySelectorAll(".ai-read-button").forEach(button => {
+
+                button.dataset.playing = "false";
+
+                button.innerHTML =
+                    '<i class="fas fa-volume-up"></i> Read Aloud';
+
+            });
+
+            const speech = new SpeechSynthesisUtterance(message);
+
+            speech.lang = "en-US";
+
+            speech.rate = 1;
+
+            speech.pitch = 1;
+
+            readButton.dataset.playing = "true";
+
+            readButton.innerHTML =
+                '<i class="fas fa-stop"></i> Stop Reading';
+
+            speech.onend = () => {
+
+                readButton.dataset.playing = "false";
+
+                readButton.innerHTML =
+                    '<i class="fas fa-volume-up"></i> Read Aloud';
+
+            };
+
+            speech.onerror = () => {
+
+                readButton.dataset.playing = "false";
+
+                readButton.innerHTML =
+                    '<i class="fas fa-volume-up"></i> Read Aloud';
+
+            };
+
+            window.speechSynthesis.speak(speech);
+
+        });
+
+        readButton.classList.add("ai-read-button");
+
+        messageFooter.appendChild(readButton);
+
+
         // REGENERATE BUTTON
         const regenerateButton = document.createElement("button");
 
         regenerateButton.className = "ai-message-action";
 
-        regenerateButton.innerHTML = '<i class="fas fa-rotate-right"></i> Regenerate';
+        regenerateButton.innerHTML =
+            '<i class="fas fa-rotate-right"></i> Regenerate';
 
         regenerateButton.title = "Generate another response";
 

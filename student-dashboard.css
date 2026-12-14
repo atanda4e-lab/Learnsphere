@@ -3516,3 +3516,22 @@ button:disabled {
         max-width: 88%;
     }
 }
+/* =========================================
+   AI READ ALOUD BUTTON
+========================================= */
+
+.ai-read-button {
+    transition: all 0.25s ease;
+}
+
+.ai-read-button:hover {
+    background: rgba(13, 148, 136, 0.15);
+    color: #2DD4BF;
+    border-color: #0D9488;
+}
+
+.ai-read-button[data-playing="true"] {
+    background: rgba(239, 68, 68, 0.12);
+    color: #F87171;
+    border-color: #EF4444;
+}
