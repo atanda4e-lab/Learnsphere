@@ -3096,3 +3096,161 @@ button:disabled {
         width: 100%;
     }
 }
+/* ==========================================
+   LEARNSPHERE AI - PREMIUM CHAT DESIGN
+========================================== */
+
+/* Chat message container */
+.ai-messages {
+    min-height: 450px;
+    max-height: 700px;
+    padding: 35px 40px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+/* Scrollbar */
+.ai-messages::-webkit-scrollbar {
+    width: 7px;
+}
+
+.ai-messages::-webkit-scrollbar-thumb {
+    background: #31566A;
+    border-radius: 20px;
+}
+
+.ai-messages::-webkit-scrollbar-track {
+    background: #0B1D2B;
+}
+
+/* Individual message */
+.ai-message {
+    display: flex;
+    width: 100%;
+    margin: 0 0 30px;
+    padding: 0;
+    animation: chatMessageAppear 0.25s ease;
+}
+
+/* AI alignment */
+.ai-message.assistant-message {
+    justify-content: flex-start;
+    margin-right: auto;
+}
+
+/* Student alignment */
+.ai-message.user-message {
+    justify-content: flex-end;
+    margin-left: auto;
+}
+
+/* Message content */
+.ai-message p {
+    max-width: 88%;
+    padding: 20px 24px;
+    margin: 0;
+
+    font-size: 15px;
+    line-height: 1.9;
+    letter-spacing: 0.1px;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    border-radius: 18px;
+}
+
+/* AI message appearance */
+.ai-message.assistant-message p {
+    background: #132D40;
+    color: #E2EAF2;
+
+    border: 1px solid #25475D;
+    border-bottom-left-radius: 5px;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* Student message appearance */
+.ai-message.user-message p {
+    background: linear-gradient(
+        135deg,
+        #0D9488,
+        #0F766E
+    );
+
+    color: #FFFFFF;
+
+    border: 1px solid rgba(45, 212, 191, 0.2);
+    border-bottom-right-radius: 5px;
+}
+
+/* Better text spacing */
+.ai-message p br {
+    display: block;
+    content: "";
+    margin-top: 8px;
+}
+
+/* Chat animation */
+@keyframes chatMessageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Chat input area */
+.ai-input-area {
+    padding: 22px 30px;
+    border-top: 1px solid #244155;
+}
+
+/* Text input */
+.ai-input-area textarea {
+    min-height: 55px;
+    max-height: 150px;
+    padding: 16px 18px;
+
+    font-size: 15px;
+    line-height: 1.6;
+
+    border-radius: 14px;
+}
+
+/* Send button */
+#aiSendButton {
+    width: 55px;
+    height: 55px;
+    border-radius: 14px;
+}
+
+/* Mobile improvements */
+@media (max-width: 768px) {
+
+    .ai-messages {
+        padding: 22px 16px;
+        min-height: 350px;
+        max-height: 600px;
+    }
+
+    .ai-message {
+        margin-bottom: 23px;
+    }
+
+    .ai-message p {
+        max-width: 95%;
+        padding: 16px;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .ai-input-area {
+        padding: 15px;
+    }
+}
