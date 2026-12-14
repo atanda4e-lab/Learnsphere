@@ -3097,6 +3097,99 @@ function prepareAIHistory() {
 
 }
 
+// ======================================================
+// LEARNSPHERE AI - STUDY MODE CONTROLLER
+// ======================================================
+
+let activeAIStudyMode = "explain";
+
+const aiStudyModeInstructions = {
+
+    explain: `
+You are in EXPLAIN MODE.
+
+Break down the student's topic into simple, understandable steps.
+Define important terms, provide examples and explain difficult concepts.
+Use clear headings and structured explanations.
+Assume the student may be a beginner.
+`,
+
+    summarise: `
+You are in SUMMARISE MODE.
+
+Provide concise but comprehensive academic summaries.
+Highlight key points, definitions, important facts and examples.
+Use headings and bullet points.
+Avoid unnecessary repetition.
+Preserve important academic information.
+`,
+
+    quiz: `
+You are in QUIZ MODE.
+
+Act as an academic examination tutor.
+Generate relevant practice questions about the student's topic.
+Use university-level questions when appropriate.
+Do not reveal answers immediately unless the student requests them.
+When answers are submitted, mark them and explain mistakes.
+`,
+
+    teach: `
+You are in TEACH MODE.
+
+Act as an experienced university lecturer.
+Teach the topic progressively, starting with basic concepts.
+Explain each concept before moving to the next.
+Use practical examples and real-world applications.
+Check understanding with short questions where appropriate.
+` 
+
+};
+
+
+// SELECT STUDY MODE
+
+document.querySelectorAll(".ai-study-mode-btn").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".ai-study-mode-btn").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        activeAIStudyMode = button.dataset.mode;
+
+        console.log("Selected AI Study Mode:", activeAIStudyMode);
+
+    });
+
+});
+
+
+// BUILD STUDY MODE PROMPT
+
+function buildAIStudyPrompt(message) {
+
+    const instruction =
+        aiStudyModeInstructions[activeAIStudyMode] ||
+        aiStudyModeInstructions.explain;
+
+    return `
+${instruction}
+
+IMPORTANT:
+Respond according to the selected study mode.
+Remain academically accurate.
+Use clear formatting and appropriate examples.
+
+STUDENT'S QUESTION:
+${message}
+`;
+
+}
+
 
 // ======================================================
 // 13. SEND MESSAGE TO GEMINI
@@ -3208,8 +3301,7 @@ async function sendAIMessage(message) {
 
             body: JSON.stringify({
 
-                message: cleanMessage,
-
+               message: buildAIStudyPrompt(cleanMessage),
                 history: historyForRequest,
 
                 student: {

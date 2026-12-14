@@ -3535,3 +3535,113 @@ button:disabled {
     color: #F87171;
     border-color: #EF4444;
 }
+/* =========================================
+   LEARNSPHERE AI STUDY MODE
+========================================= */
+
+.ai-study-mode {
+    background: #0B1D2B;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.ai-study-mode-heading {
+    margin-bottom: 16px;
+}
+
+.ai-study-mode-heading h3 {
+    color: #F1F5F9;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.ai-study-mode-heading h3 i {
+    color: #2DD4BF;
+    margin-right: 8px;
+}
+
+.ai-study-mode-heading p {
+    color: #94A3B8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.ai-study-mode-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.ai-study-mode-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 10px;
+    border-radius: 11px;
+    border: 1px solid #263B4D;
+    background: #102536;
+    color: #CBD5E1;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.ai-study-mode-btn i {
+    font-size: 16px;
+    color: #94A3B8;
+}
+
+.ai-study-mode-btn:hover {
+    background: #163447;
+    border-color: #0D9488;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+.ai-study-mode-btn.active {
+    background: rgba(13, 148, 136, 0.18);
+    border-color: #0D9488;
+    color: #2DD4BF;
+    box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.08);
+}
+
+.ai-study-mode-btn.active i {
+    color: #2DD4BF;
+}
+
+
+/* TABLET */
+
+@media (max-width: 768px) {
+
+    .ai-study-mode-options {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+
+    .ai-study-mode {
+        padding: 15px;
+    }
+
+    .ai-study-mode-btn {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    .ai-study-mode-btn i {
+        font-size: 14px;
+    }
+
+}
