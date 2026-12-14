@@ -2372,7 +2372,7 @@ function getAIMessagesRef(conversationId) {
 
 
 // ======================================================
-// 3. DISPLAY AI MESSAGES
+// 3. DISPLAY AI MESSAGES - UPGRADED
 // ======================================================
 
 function displayAIMessage(message, sender) {
@@ -2381,21 +2381,115 @@ function displayAIMessage(message, sender) {
 
     messageDiv.className = `ai-message ${sender}-message`;
 
+    // MESSAGE CONTENT
+    const messageContent = document.createElement("div");
+
+    messageContent.className = "ai-message-content";
+
     const messageText = document.createElement("p");
 
     messageText.textContent = message;
 
-    messageText.style.whiteSpace = "pre-wrap";
-    messageText.style.lineHeight = "1.8";
+    messageContent.appendChild(messageText);
 
-    messageDiv.appendChild(messageText);
+    messageDiv.appendChild(messageContent);
+
+
+    // MESSAGE FOOTER
+    const messageFooter = document.createElement("div");
+
+    messageFooter.className = "ai-message-footer";
+
+
+    // TIMESTAMP
+    const timestamp = document.createElement("span");
+
+    timestamp.className = "ai-message-time";
+
+    timestamp.textContent = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+    messageFooter.appendChild(timestamp);
+
+
+    // ASSISTANT ACTIONS
+    if (sender === "assistant") {
+
+        // COPY BUTTON
+        const copyButton = document.createElement("button");
+
+        copyButton.className = "ai-message-action";
+
+        copyButton.innerHTML = '<i class="fas fa-copy"></i> Copy';
+
+        copyButton.title = "Copy response";
+
+        copyButton.addEventListener("click", async () => {
+
+            try {
+
+                await navigator.clipboard.writeText(message);
+
+                copyButton.innerHTML = '<i class="fas fa-check"></i> Copied';
+
+                setTimeout(() => {
+
+                    copyButton.innerHTML = '<i class="fas fa-copy"></i> Copy';
+
+                }, 2000);
+
+            } catch (error) {
+
+                console.error("Copy failed:", error);
+
+                alert("Unable to copy this response.");
+
+            }
+
+        });
+
+        messageFooter.appendChild(copyButton);
+
+
+        // REGENERATE BUTTON
+        const regenerateButton = document.createElement("button");
+
+        regenerateButton.className = "ai-message-action";
+
+        regenerateButton.innerHTML = '<i class="fas fa-rotate-right"></i> Regenerate';
+
+        regenerateButton.title = "Generate another response";
+
+        regenerateButton.addEventListener("click", () => {
+
+            const previousUserMessage =
+                messageDiv.previousElementSibling;
+
+            if (!previousUserMessage) return;
+
+            const userText =
+                previousUserMessage.querySelector("p")?.textContent;
+
+            if (!userText) return;
+
+            sendAIMessage(userText);
+
+        });
+
+        messageFooter.appendChild(regenerateButton);
+
+    }
+
+
+    messageDiv.appendChild(messageFooter);
 
     aiMessages.appendChild(messageDiv);
 
     aiMessages.scrollTop = aiMessages.scrollHeight;
+
 }
-
-
 // ======================================================
 // 4. WELCOME MESSAGE
 // ======================================================
