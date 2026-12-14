@@ -3350,3 +3350,69 @@ button:disabled {
     }
 
 }
+/* =====================================
+   LEARNSPHERE AI CHAT - MESSAGE FIX
+===================================== */
+
+.ai-message {
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    max-width: 85%;
+    margin-bottom: 18px;
+    padding: 13px 17px;
+    border-radius: 16px;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    word-break: normal;
+    white-space: normal;
+}
+
+.ai-message p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* USER MESSAGE */
+
+.user-message {
+    margin-left: auto;
+    margin-right: 0;
+    background: #0D9488;
+    color: #ffffff;
+    border-bottom-right-radius: 5px;
+}
+
+/* AI MESSAGE */
+
+.assistant-message {
+    margin-left: 0;
+    margin-right: auto;
+    background: #172554;
+    color: #ffffff;
+    border-bottom-left-radius: 5px;
+}
+
+/* MESSAGE CONTENT */
+
+.ai-message-content {
+    width: 100%;
+    min-width: 0;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+    .ai-message {
+        max-width: 92%;
+        padding: 12px 14px;
+    }
+
+    .ai-message p {
+        font-size: 13px;
+    }
+}
