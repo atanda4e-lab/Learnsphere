@@ -3448,3 +3448,71 @@ button:disabled {
         font-size: 13px;
     }
 }
+/* =========================================
+   FINAL FIX - LEARNSPHERE MESSAGE WIDTH
+========================================= */
+
+.ai-messages {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.ai-message {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0;
+    margin: 0 0 22px;
+    box-sizing: border-box;
+}
+
+.ai-message.user-message {
+    align-items: flex-end;
+}
+
+.ai-message.assistant-message {
+    align-items: flex-start;
+}
+
+.ai-message-content {
+    display: block;
+    width: fit-content;
+    max-width: min(75%, 650px);
+    min-width: 100px;
+    flex: 0 1 auto;
+    box-sizing: border-box;
+}
+
+.ai-message-content p {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    margin: 0;
+    padding: 15px 20px;
+
+    font-size: 14px;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.ai-message-footer {
+    width: fit-content;
+    max-width: 100%;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .ai-message-content {
+        max-width: 88%;
+    }
+}
