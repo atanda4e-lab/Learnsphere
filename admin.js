@@ -48,6 +48,10 @@ let announcements = [];
 let battleQuizzes = [];
 let battleQuestions = [];
 let battleMatches = [];
+let pastQuestions = [];
+let practiceQuestions = [];
+
+let activeBankQuestionId = "";
 
 let activeCourseId = "";
 let activeBattleQuizId = "";
@@ -244,10 +248,12 @@ async function refreshData() {
             getCollectionData("certificates"),
             getCollectionData("announcements"),
 
-            getCollectionData("battleQuizzes"),
-            getCollectionData("battleQuestions"),
-            getCollectionData("battles")
+          getCollectionData("battleQuizzes"),
+getCollectionData("battleQuestions"),
+getCollectionData("battles"),
 
+getCollectionData("pastQuestions"),
+getCollectionData("practiceQuestions")
         ]);
 
 
@@ -265,6 +271,8 @@ async function refreshData() {
         battleQuizzes = data[9];
         battleQuestions = data[10];
         battleMatches = data[11];
+        pastQuestions = data[12];
+practiceQuestions = data[13];
 
 
         refreshDashboard();
@@ -559,6 +567,33 @@ $("battleQuizForm")?.addEventListener("reset", () => {
     }, 0);
 
 });
+// PAST QUESTIONS & PRACTICE
+
+$("questionBankForm")?.addEventListener(
+    "submit",
+    saveBankQuestion
+);
+
+$("questionType")?.addEventListener(
+    "change",
+    toggleBankQuestionType
+);
+
+$("bankQuestionSearch")?.addEventListener(
+    "input",
+    renderBankQuestions
+);
+
+$("bankCategoryFilter")?.addEventListener(
+    "change",
+    renderBankQuestions
+);
+
+$("bankCourseFilter")?.addEventListener(
+    "change",
+    renderBankQuestions
+);
+
 
 
     // ANNOUNCEMENTS
@@ -680,18 +715,19 @@ function showPage(page) {
 
     const allowedPages = [
 
-        "overview",
-        "courses",
-        "lessons",
-        "quizzes",
-        "battles",
-        "students",
-        "instructors",
-        "results",
-        "certificates",
-        "announcements"
+    "overview",
+    "courses",
+    "lessons",
+    "quizzes",
+    "questionBank",
+    "battles",
+    "students",
+    "instructors",
+    "results",
+    "certificates",
+    "announcements"
 
-    ];
+];
 
 
     if (!allowedPages.includes(page)) {
@@ -729,6 +765,7 @@ function showPage(page) {
         courses: "Courses",
         lessons: "Lessons",
         quizzes: "Quizzes",
+        questionBank: "Past Questions & Practice",
         battles: "Battle Arena",
         students: "Students",
         instructors: "Instructors",
@@ -800,6 +837,9 @@ function refreshDashboard() {
     renderLessons();
 
     renderQuizzes();
+    updateBankCourseSelects();
+
+renderBankQuestions();
 
     renderBattleQuizzes();
 
@@ -4589,6 +4629,32 @@ async function handleDynamicButtons(event) {
             await deleteAnnouncement(id);
 
             break;
+            // PAST QUESTIONS & PRACTICE ACTIONS
+
+case "edit-bank-question":
+
+    editBankQuestion(
+
+        id,
+
+        button.dataset.category
+
+    );
+
+    break;
+
+
+case "delete-bank-question":
+
+    await deleteBankQuestion(
+
+        id,
+
+        button.dataset.category
+
+    );
+
+    break;
 
     }
 
@@ -4612,6 +4678,661 @@ function initializeDashboardForms() {
     createCourseImagePreview();
 
     updateCourseImagePreview();
+
+}
+// ======================================================
+// PAST QUESTIONS & PRACTICE CENTRE
+// ======================================================
+
+
+// SHOW MCQ OPTIONS OR THEORY ANSWER
+
+function toggleBankQuestionType() {
+
+    const type = value("questionType");
+
+    const options = $("bankMCQOptions");
+
+    if (!options) return;
+
+    options.classList.toggle("hidden", type !== "mcq");
+
+    ["bankOptionA", "bankOptionB", "bankOptionC", "bankOptionD",
+        "bankCorrectAnswer"].forEach(id => {
+
+        const element = $(id);
+
+        if (element) {
+            element.required = type === "mcq";
+        }
+
+    });
+
+}
+
+
+// POPULATE COURSE DROPDOWNS
+
+function updateBankCourseSelects() {
+
+    const questionCourse = $("questionCourse");
+    const filterCourse = $("bankCourseFilter");
+
+    const courseOptions = courses.map(course => `
+
+        <option value="${escapeHTML(course.id)}">
+
+            ${escapeHTML(course.title || course.name || "Untitled Course")}
+
+        </option>
+
+    `).join("");
+
+
+    if (questionCourse) {
+
+        const current = questionCourse.value;
+
+        questionCourse.innerHTML = `
+
+            <option value="">Select Course</option>
+
+            ${courseOptions}
+
+        `;
+
+        questionCourse.value = current;
+
+    }
+
+
+    if (filterCourse) {
+
+        const current = filterCourse.value;
+
+        filterCourse.innerHTML = `
+
+            <option value="">All Courses</option>
+
+            ${courseOptions}
+
+        `;
+
+        filterCourse.value = current;
+
+    }
+
+}
+
+
+// SAVE OR UPDATE QUESTION
+
+async function saveBankQuestion(event) {
+
+    event.preventDefault();
+
+
+    const category = value("questionCategory");
+
+    const courseId = value("questionCourse");
+
+    const type = value("questionType");
+
+    const question = value("bankQuestionText");
+
+    const session = value("questionSession");
+
+    const semester = value("questionSemester");
+
+    const difficulty = value("questionDifficulty");
+
+
+    if (!category || !courseId || !type || !question) {
+
+        alert("Please complete all required fields.");
+
+        return;
+
+    }
+
+
+    if (category === "past" && (!session || !semester)) {
+
+        alert("Please provide the academic session and semester for past questions.");
+
+        return;
+
+    }
+
+
+    const course = courses.find(item => item.id === courseId);
+
+
+    if (!course) {
+
+        alert("Please select a valid course.");
+
+        return;
+
+    }
+
+
+    let options = {};
+
+    let correctAnswer = "";
+
+
+    if (type === "mcq") {
+
+        options = {
+
+            A: value("bankOptionA"),
+
+            B: value("bankOptionB"),
+
+            C: value("bankOptionC"),
+
+            D: value("bankOptionD")
+
+        };
+
+
+        correctAnswer = value("bankCorrectAnswer");
+
+
+        if (
+
+            !options.A ||
+
+            !options.B ||
+
+            !options.C ||
+
+            !options.D ||
+
+            !correctAnswer
+
+        ) {
+
+            alert("Complete all four options and select the correct answer.");
+
+            return;
+
+        }
+
+    }
+
+
+    const collectionName = category === "past"
+
+        ? "pastQuestions"
+
+        : "practiceQuestions";
+
+
+    const questionData = {
+
+        category,
+
+        courseId,
+
+        courseTitle: course.title || course.name || "",
+
+        session: category === "past" ? session : "",
+
+        semester: category === "past" ? semester : "",
+
+        type,
+
+        difficulty,
+
+        question,
+
+        options,
+
+        correctAnswer,
+
+        explanation: value("bankExplanation"),
+
+        updatedAt: serverTimestamp()
+
+    };
+
+
+    try {
+
+        const button = $("saveBankQuestionBtn");
+
+        if (button) {
+
+            button.disabled = true;
+
+            button.textContent = "Saving...";
+
+        }
+
+
+        if (activeBankQuestionId) {
+
+            await updateDoc(
+
+                doc(db, collectionName, activeBankQuestionId),
+
+                questionData
+
+            );
+
+        } else {
+
+            await addDoc(
+
+                collection(db, collectionName),
+
+                {
+
+                    ...questionData,
+
+                    createdAt: serverTimestamp(),
+
+                    createdBy: currentAdmin?.uid || ""
+
+                }
+
+            );
+
+        }
+
+
+        alert(
+
+            activeBankQuestionId
+
+                ? "Question updated successfully."
+
+                : "Question saved successfully."
+
+        );
+
+
+        clearBankQuestionForm();
+
+        await refreshData();
+
+
+    } catch (error) {
+
+        showError(error);
+
+    } finally {
+
+        const button = $("saveBankQuestionBtn");
+
+        if (button) {
+
+            button.disabled = false;
+
+            button.textContent = "Save Question";
+
+        }
+
+    }
+
+}
+
+
+// CLEAR QUESTION FORM
+
+function clearBankQuestionForm() {
+
+    $("questionBankForm")?.reset();
+
+    activeBankQuestionId = "";
+
+    setValue("saveBankQuestionBtn", "Save Question");
+
+    const button = $("saveBankQuestionBtn");
+
+    if (button) {
+
+        button.textContent = "Save Question";
+
+    }
+
+    toggleBankQuestionType();
+
+}
+
+
+// RENDER QUESTIONS
+
+function renderBankQuestions() {
+
+    const container = $("bankQuestionList");
+
+    if (!container) return;
+
+
+    const search = value("bankQuestionSearch").toLowerCase();
+
+    const category = value("bankCategoryFilter");
+
+    const courseId = value("bankCourseFilter");
+
+
+    let questions = [
+
+        ...pastQuestions,
+
+        ...practiceQuestions
+
+    ];
+
+
+    if (category) {
+
+        questions = questions.filter(item =>
+
+            item.category === category
+
+        );
+
+    }
+
+
+    if (courseId) {
+
+        questions = questions.filter(item =>
+
+            item.courseId === courseId
+
+        );
+
+    }
+
+
+    if (search) {
+
+        questions = questions.filter(item =>
+
+            String(item.question || "")
+
+                .toLowerCase()
+
+                .includes(search) ||
+
+            String(item.courseTitle || "")
+
+                .toLowerCase()
+
+                .includes(search)
+
+        );
+
+    }
+
+
+    if (!questions.length) {
+
+        container.innerHTML = `
+
+            <div class="admin-card">
+
+                <p>No questions found.</p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    container.innerHTML = questions.map(item => `
+
+        <div class="admin-card">
+
+            <h4>${escapeHTML(item.courseTitle || "Unknown Course")}</h4>
+
+            <p>
+
+                <strong>Category:</strong>
+
+                ${item.category === "past"
+
+                    ? "Past Examination Question"
+
+                    : "Practice Question"}
+
+            </p>
+
+            <p>
+
+                <strong>Question:</strong>
+
+                ${escapeHTML(item.question)}
+
+            </p>
+
+            <p>
+
+                <strong>Type:</strong>
+
+                ${escapeHTML(item.type || "mcq")}
+
+            </p>
+
+            ${item.category === "past" ? `
+
+                <p>
+
+                    <strong>Session:</strong>
+
+                    ${escapeHTML(item.session)}
+
+                </p>
+
+                <p>
+
+                    <strong>Semester:</strong>
+
+                    ${escapeHTML(item.semester)}
+
+                </p>
+
+            ` : ""}
+
+            <p>
+
+                <strong>Difficulty:</strong>
+
+                ${escapeHTML(item.difficulty || "medium")}
+
+            </p>
+
+            ${item.type === "mcq" ? `
+
+                <p>A: ${escapeHTML(item.options?.A)}</p>
+
+                <p>B: ${escapeHTML(item.options?.B)}</p>
+
+                <p>C: ${escapeHTML(item.options?.C)}</p>
+
+                <p>D: ${escapeHTML(item.options?.D)}</p>
+
+                <p>
+
+                    <strong>Correct Answer:</strong>
+
+                    ${escapeHTML(item.correctAnswer)}
+
+                </p>
+
+            ` : ""}
+
+            <p>
+
+                <strong>Answer / Explanation:</strong>
+
+                ${escapeHTML(item.explanation || "Not provided")}
+
+            </p>
+
+            <div class="card-actions">
+
+                <button
+
+                    type="button"
+
+                    class="secondary-btn"
+
+                    data-action="edit-bank-question"
+
+                    data-id="${escapeHTML(item.id)}"
+
+                    data-category="${escapeHTML(item.category)}">
+
+                    Edit
+
+                </button>
+
+
+                <button
+
+                    type="button"
+
+                    class="danger-btn"
+
+                    data-action="delete-bank-question"
+
+                    data-id="${escapeHTML(item.id)}"
+
+                    data-category="${escapeHTML(item.category)}">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+// EDIT QUESTION
+
+function editBankQuestion(id, category) {
+
+    const questions = category === "past"
+
+        ? pastQuestions
+
+        : practiceQuestions;
+
+
+    const item = questions.find(question =>
+
+        question.id === id
+
+    );
+
+
+    if (!item) return;
+
+
+    activeBankQuestionId = id;
+
+
+    setValue("questionCategory", item.category);
+
+    setValue("questionCourse", item.courseId);
+
+    setValue("questionSession", item.session || "");
+
+    setValue("questionSemester", item.semester || "");
+
+    setValue("questionType", item.type || "mcq");
+
+    setValue("questionDifficulty", item.difficulty || "medium");
+
+    setValue("bankQuestionText", item.question);
+
+    setValue("bankOptionA", item.options?.A || "");
+
+    setValue("bankOptionB", item.options?.B || "");
+
+    setValue("bankOptionC", item.options?.C || "");
+
+    setValue("bankOptionD", item.options?.D || "");
+
+    setValue("bankCorrectAnswer", item.correctAnswer || "");
+
+    setValue("bankExplanation", item.explanation || "");
+
+
+    toggleBankQuestionType();
+
+
+    const button = $("saveBankQuestionBtn");
+
+    if (button) {
+
+        button.textContent = "Update Question";
+
+    }
+
+
+    $("questionBankForm")?.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
+
+    });
+
+}
+
+
+// DELETE QUESTION
+
+async function deleteBankQuestion(id, category) {
+
+    if (!confirm("Are you sure you want to delete this question?")) {
+
+        return;
+
+    }
+
+
+    const collectionName = category === "past"
+
+        ? "pastQuestions"
+
+        : "practiceQuestions";
+
+
+    try {
+
+        await deleteDoc(
+
+            doc(db, collectionName, id)
+
+        );
+
+
+        await refreshData();
+
+
+        alert("Question deleted successfully.");
+
+    } catch (error) {
+
+        showError(error);
+
+    }
 
 }
 

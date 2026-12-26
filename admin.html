@@ -55,6 +55,10 @@
                     <span>☑</span> Quizzes
                 </button>
 
+                <button class="nav-link" data-page="questionBank">
+    <span>📚</span> Past Questions & Practice
+</button>
+
                 <button class="nav-link" data-page="battles">
                     <span>⚔</span> Battle Arena
                 </button>
@@ -833,6 +837,186 @@
                 <div id="adminQuizList" class="cards-grid"></div>
 
             </section>
+
+            <!-- ================================================= -->
+<!-- PAST QUESTIONS & PRACTICE CENTRE -->
+<!-- ================================================= -->
+
+<section id="questionBankPage" class="admin-page hidden">
+
+    <div class="section-header">
+        <div>
+            <h2>Past Questions & Practice Centre</h2>
+            <p>Manage examination past questions and student practice materials.</p>
+        </div>
+    </div>
+
+    <!-- QUESTION TYPE TABS -->
+
+    <div class="panel">
+
+        <h3>Create Questions</h3>
+
+        <form id="questionBankForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="questionCategory">Question Category</label>
+
+                    <select id="questionCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="past">Past Examination Question</option>
+                        <option value="practice">Practice Question</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="questionCourse">Course</label>
+
+                    <select id="questionCourse" required>
+                        <option value="">Select Course</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="questionSession">Academic Session</label>
+
+                    <input
+                        type="text"
+                        id="questionSession"
+                        placeholder="e.g. 2024/2025"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="questionSemester">Semester</label>
+
+                    <select id="questionSemester">
+                        <option value="">Select Semester</option>
+                        <option value="First Semester">First Semester</option>
+                        <option value="Second Semester">Second Semester</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="questionType">Question Type</label>
+
+                    <select id="questionType" required>
+                        <option value="">Select Type</option>
+                        <option value="mcq">Multiple Choice</option>
+                        <option value="theory">Theory</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="questionDifficulty">Difficulty</label>
+
+                    <select id="questionDifficulty">
+                        <option value="medium">Medium</option>
+                        <option value="easy">Easy</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="bankQuestionText">Question</label>
+
+                <textarea
+                    id="bankQuestionText"
+                    rows="4"
+                    placeholder="Enter the question..."
+                    required
+                ></textarea>
+            </div>
+
+            <div id="bankMCQOptions" class="form-grid hidden">
+
+                <div class="form-group">
+                    <label for="bankOptionA">Option A</label>
+                    <input type="text" id="bankOptionA">
+                </div>
+
+                <div class="form-group">
+                    <label for="bankOptionB">Option B</label>
+                    <input type="text" id="bankOptionB">
+                </div>
+
+                <div class="form-group">
+                    <label for="bankOptionC">Option C</label>
+                    <input type="text" id="bankOptionC">
+                </div>
+
+                <div class="form-group">
+                    <label for="bankOptionD">Option D</label>
+                    <input type="text" id="bankOptionD">
+                </div>
+
+                <div class="form-group">
+                    <label for="bankCorrectAnswer">Correct Answer</label>
+
+                    <select id="bankCorrectAnswer">
+                        <option value="">Select Correct Answer</option>
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="bankExplanation">Answer / Explanation</label>
+
+                <textarea
+                    id="bankExplanation"
+                    rows="4"
+                    placeholder="Enter the correct answer or explanation..."
+                ></textarea>
+            </div>
+
+            <button type="submit" class="primary-btn" id="saveBankQuestionBtn">
+                Save Question
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- SAVED QUESTIONS -->
+
+    <div class="panel">
+
+        <h3>Question Bank</h3>
+
+        <div class="filter-bar">
+
+            <input
+                type="search"
+                id="bankQuestionSearch"
+                placeholder="Search questions..."
+            >
+
+            <select id="bankCategoryFilter">
+                <option value="">All Categories</option>
+                <option value="past">Past Questions</option>
+                <option value="practice">Practice Questions</option>
+            </select>
+
+            <select id="bankCourseFilter">
+                <option value="">All Courses</option>
+            </select>
+
+        </div>
+
+        <div id="bankQuestionList" class="cards-grid"></div>
+
+    </div>
+
+</section>
 
 
             <!-- ================================================= -->

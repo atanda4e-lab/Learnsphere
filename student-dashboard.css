@@ -3645,3 +3645,1694 @@ button:disabled {
     }
 
 }
+/* ============================================================
+   LEARNSPHERE DASHBOARD - ADDITIONAL STYLES
+   PART 1: SHARED COMPONENTS, FORMS AND ACADEMIC SECTIONS
+============================================================ */
+
+
+/* ============================================================
+   1. SHARED SECTION HEADERS
+============================================================ */
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.section-header h2 {
+    color: var(--text);
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.section-header p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* ============================================================
+   2. BUTTONS
+============================================================ */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 17px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn:hover {
+    background: var(--surface-hover);
+    transform: translateY(-2px);
+}
+
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.btn-outline:hover {
+    background: rgba(13, 148, 136, 0.12);
+    border-color: var(--primary);
+    color: var(--primary-light);
+}
+
+
+/* ============================================================
+   3. FORM ELEMENTS
+============================================================ */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label,
+.notes-container label {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--background-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: var(--transition);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #71869A;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+
+select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+textarea {
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+
+/* ============================================================
+   4. EMPTY STATES
+============================================================ */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 190px;
+    padding: 30px 20px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-large);
+}
+
+.empty-state > i {
+    color: var(--primary-light);
+    font-size: 35px;
+    margin-bottom: 5px;
+}
+
+.empty-state h3 {
+    color: var(--text);
+    font-size: 16px;
+}
+
+.empty-state p {
+    max-width: 400px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ============================================================
+   5. STUDY PLANNER
+============================================================ */
+
+.study-planner-container,
+.study-planner-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.5fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.study-plan-form-card,
+.study-plan-list-card {
+    padding: 23px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow);
+}
+
+.study-plan-form-card h3,
+.study-plan-list-card h3 {
+    color: var(--text);
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.study-plan-form-card > p,
+.study-plan-list-card > p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+#studyPlanForm {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#studyPlanForm label {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+#studyPlanForm input,
+#studyPlanForm select,
+#studyPlanForm textarea {
+    width: 100%;
+}
+
+#studyPlanForm button {
+    margin-top: 5px;
+}
+
+#cancelNoteBtn,
+#cancelStudyPlanEdit {
+    background: var(--surface-light);
+}
+
+.study-plan-filters,
+.notification-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.study-plan-filters button,
+.notification-filter {
+    padding: 9px 15px;
+    color: var(--muted);
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.study-plan-filters button:hover,
+.study-plan-filters button.active,
+.notification-filter:hover,
+.notification-filter.active {
+    background: rgba(13, 148, 136, 0.15);
+    border-color: var(--primary);
+    color: var(--primary-light);
+}
+
+#studyPlanList {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.study-plan-item {
+    padding: 17px;
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: var(--transition);
+}
+
+.study-plan-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.study-plan-item h4 {
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+
+.study-plan-item p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 6px;
+}
+
+.study-plan-item .plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.study-plan-item .plan-actions button {
+    padding: 7px 11px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11px;
+}
+
+.study-plan-item .plan-actions button:hover {
+    border-color: var(--primary);
+    color: var(--primary-light);
+}
+
+.study-plan-item .completed {
+    color: var(--green);
+}
+
+.study-plan-item .priority-high {
+    color: var(--red);
+}
+
+.study-plan-item .priority-medium {
+    color: var(--orange);
+}
+
+.study-plan-item .priority-low {
+    color: var(--green);
+}
+
+
+/* ============================================================
+   6. PAST QUESTIONS
+============================================================ */
+
+.past-questions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.past-question-toolbar {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 12px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+}
+
+.past-question-toolbar input,
+.past-question-toolbar select {
+    min-width: 0;
+}
+
+.past-question-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.past-question-summary h3 {
+    color: var(--text);
+    font-size: 17px;
+}
+
+.past-question-summary span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#pastQuestionList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.past-question-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: var(--transition);
+}
+
+.past-question-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.past-question-card h4 {
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.past-question-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+.past-question-card .question-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.question-meta span {
+    padding: 5px 9px;
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.12);
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* ============================================================
+   7. QUESTION ATTEMPT AREA
+============================================================ */
+
+#pastQuestionAttempt,
+#practiceQuestionArea {
+    margin-top: 22px;
+    padding: 23px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+}
+
+.attempt-header,
+.practice-session-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.attempt-header h3,
+.practice-session-header h3 {
+    color: var(--text);
+    font-size: 18px;
+}
+
+#pastQuestionProgress,
+#practiceQuestionProgress {
+    color: var(--primary-light);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.question-card {
+    padding: 20px;
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.question-card h4 {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 17px;
+}
+
+.question-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.question-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.question-option:hover {
+    border-color: var(--primary);
+    background: var(--surface-light);
+}
+
+.question-option.selected {
+    border-color: var(--primary);
+    background: rgba(13, 148, 136, 0.14);
+}
+
+.question-option input {
+    width: auto;
+    margin-top: 3px;
+    accent-color: var(--primary);
+}
+
+.question-option span {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.attempt-navigation,
+.practice-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+#pastQuestionResult,
+#practiceResult {
+    margin-top: 20px;
+}
+
+
+/* ============================================================
+   8. PRACTICE QUESTIONS SETUP
+============================================================ */
+
+.practice-setup-card {
+    padding: 23px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    margin-bottom: 22px;
+}
+
+.practice-setup-card h3 {
+    color: var(--text);
+    font-size: 18px;
+    margin-bottom: 7px;
+}
+
+.practice-setup-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.practice-setup-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.practice-setup-form button {
+    align-self: end;
+}
+
+.practice-progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--background-soft);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0 20px;
+}
+
+.practice-progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(
+        90deg,
+        var(--primary),
+        var(--primary-light)
+    );
+    border-radius: inherit;
+    transition: width 0.3s ease;
+}
+
+#practiceScorePreview {
+    color: var(--primary-light);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   9. STUDY NOTES
+============================================================ */
+
+.notes-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.notes-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+}
+
+.notes-toolbar input {
+    max-width: 350px;
+}
+
+#noteForm {
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+}
+
+#noteForm input,
+#noteForm textarea {
+    margin-bottom: 13px;
+}
+
+#notesContainer {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.note-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: var(--transition);
+}
+
+.note-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.note-card h3 {
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.note-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.note-card .note-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.note-card .note-actions button {
+    padding: 8px 11px;
+    color: var(--text);
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.note-card .note-actions button:hover {
+    color: var(--primary-light);
+    border-color: var(--primary);
+}
+
+
+/* ============================================================
+   END OF CSS PART 1
+============================================================ */
+/* ============================================================
+   LEARNSPHERE DASHBOARD - ADDITIONAL STYLES
+   PART 2: RESULTS, CERTIFICATES, NOTIFICATIONS, AI AND MOBILE
+============================================================ */
+
+
+/* ============================================================
+   10. RESULTS
+============================================================ */
+
+#studentResultList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.result-card {
+    padding: 21px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: var(--transition);
+}
+
+.result-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+}
+
+.result-card h3 {
+    color: var(--text);
+    font-size: 16px;
+    margin-bottom: 9px;
+}
+
+.result-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 7px;
+}
+
+.result-score {
+    color: var(--primary-light);
+    font-size: 28px;
+    font-weight: 800;
+    margin: 15px 0;
+}
+
+.result-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.result-status.pass {
+    color: var(--green);
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.result-status.fail {
+    color: var(--red);
+    background: rgba(248, 113, 113, 0.12);
+}
+
+
+/* ============================================================
+   11. CERTIFICATES
+============================================================ */
+
+#studentCertificateList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.certificate-card {
+    position: relative;
+    padding: 25px;
+    background: linear-gradient(
+        145deg,
+        #102536,
+        #0B1D2B
+    );
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.certificate-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.certificate-card::after {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    right: -45px;
+    top: -45px;
+    border: 20px solid rgba(13, 148, 136, 0.08);
+    border-radius: 50%;
+}
+
+.certificate-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.15);
+    border-radius: 14px;
+    font-size: 24px;
+    margin-bottom: 17px;
+}
+
+.certificate-card h3 {
+    color: var(--text);
+    font-size: 17px;
+    margin-bottom: 9px;
+}
+
+.certificate-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 7px;
+}
+
+.certificate-card .certificate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+
+/* ============================================================
+   12. ANNOUNCEMENTS
+============================================================ */
+
+#announcementsList {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.announcement-card {
+    position: relative;
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: var(--transition);
+}
+
+.announcement-card:hover {
+    border-color: var(--primary);
+}
+
+.announcement-card.pinned {
+    border-left: 4px solid var(--primary);
+}
+
+.announcement-card h3 {
+    color: var(--text);
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.announcement-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.announcement-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.announcement-meta i {
+    color: var(--primary-light);
+}
+
+.announcement-badge {
+    display: inline-flex;
+    padding: 5px 10px;
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.13);
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+
+/* ============================================================
+   13. NOTIFICATION STATISTICS
+============================================================ */
+
+.notification-statistics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.notification-stat-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.notification-stat-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 9px;
+}
+
+.notification-stat-card h3 {
+    color: var(--primary-light);
+    font-size: 28px;
+    font-weight: 800;
+}
+
+#notificationPageList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 17px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    transition: var(--transition);
+}
+
+.notification-item:hover {
+    border-color: var(--primary);
+}
+
+.notification-item.unread {
+    background: rgba(13, 148, 136, 0.07);
+    border-left: 3px solid var(--primary);
+}
+
+.notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.14);
+    border-radius: 12px;
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-content h4 {
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.notification-content p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.notification-content small {
+    display: block;
+    color: #71869A;
+    font-size: 10px;
+    margin-top: 9px;
+}
+
+.notification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.notification-actions button {
+    padding: 7px 9px;
+    background: var(--background-soft);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.notification-actions button:hover {
+    color: var(--primary-light);
+    border-color: var(--primary);
+}
+
+
+/* ============================================================
+   14. PROFILE
+============================================================ */
+
+.profile-container {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.profile-card,
+.profile-details {
+    padding: 25px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+}
+
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 95px;
+    height: 95px;
+    margin-bottom: 17px;
+    background: linear-gradient(
+        135deg,
+        var(--primary),
+        #134E4A
+    );
+    color: #FFFFFF;
+    border-radius: 50%;
+    font-size: 35px;
+    font-weight: 800;
+    overflow: hidden;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-card h3 {
+    color: var(--text);
+    font-size: 17px;
+    margin-bottom: 7px;
+}
+
+.profile-card p {
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.profile-detail-item {
+    padding: 16px;
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.profile-detail-item label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 9px;
+}
+
+.profile-detail-item p {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   15. AI PRACTICE GENERATOR
+============================================================ */
+
+.ai-practice-generator {
+    padding: 23px;
+    margin-bottom: 22px;
+    background: linear-gradient(
+        145deg,
+        #102536,
+        #0B1D2B
+    );
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+}
+
+.ai-generator-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.ai-generator-header > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.15);
+    border-radius: 13px;
+    font-size: 21px;
+}
+
+.ai-generator-header h3 {
+    color: var(--text);
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.ai-generator-header p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ai-generator-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.ai-generator-form button {
+    align-self: end;
+    min-height: 44px;
+}
+
+
+/* ============================================================
+   16. AI CHAT LAYOUT
+============================================================ */
+
+.ai-chat-layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    min-height: 650px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    overflow: hidden;
+}
+
+.ai-history-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--background-soft);
+    border-right: 1px solid var(--border);
+}
+
+.ai-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ai-history-header h3 {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.ai-conversation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    overflow-y: auto;
+    max-height: 550px;
+}
+
+.ai-conversation-item {
+    padding: 12px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    text-align: left;
+    transition: var(--transition);
+}
+
+.ai-conversation-item:hover,
+.ai-conversation-item.active {
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.12);
+    border-color: rgba(13, 148, 136, 0.3);
+}
+
+.ai-chat-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 650px;
+}
+
+.ai-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ai-chat-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ai-chat-brand h3 {
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.ai-chat-brand span {
+    color: var(--green);
+    font-size: 11px;
+}
+
+.ai-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.16);
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+
+/* ============================================================
+   17. AI STUDY MODES
+============================================================ */
+
+.ai-study-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ai-study-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 12px;
+    color: var(--muted);
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.ai-study-mode-btn:hover,
+.ai-study-mode-btn.active {
+    color: var(--primary-light);
+    background: rgba(13, 148, 136, 0.14);
+    border-color: var(--primary);
+}
+
+.ai-study-mode-btn i {
+    color: var(--primary-light);
+}
+
+
+/* ============================================================
+   18. AI MESSAGES
+============================================================ */
+
+#aiMessages {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 16px;
+    min-height: 350px;
+    max-height: 550px;
+    padding: 22px;
+    overflow-y: auto;
+}
+
+.ai-welcome-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    text-align: center;
+}
+
+.ai-welcome-message .ai-avatar {
+    width: 65px;
+    height: 65px;
+    font-size: 27px;
+    margin-bottom: 17px;
+}
+
+.ai-welcome-message h3 {
+    color: var(--text);
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.ai-welcome-message p {
+    max-width: 420px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.ai-message {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+    gap: 7px;
+}
+
+.ai-message.user {
+    align-self: flex-end;
+}
+
+.ai-message.assistant {
+    align-self: flex-start;
+}
+
+.ai-message-content {
+    padding: 14px 16px;
+    color: var(--text);
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ai-message.user .ai-message-content {
+    background: rgba(13, 148, 136, 0.17);
+    border-color: rgba(13, 148, 136, 0.4);
+}
+
+.ai-message-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.ai-message-footer button {
+    padding: 6px 9px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 10px;
+}
+
+.ai-message-footer button:hover {
+    color: var(--primary-light);
+    border-color: var(--primary);
+}
+
+
+/* ============================================================
+   19. AI SUGGESTIONS
+============================================================ */
+
+.ai-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 18px;
+}
+
+.ai-suggestion {
+    padding: 9px 12px;
+    color: var(--muted);
+    background: var(--background-soft);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.ai-suggestion:hover {
+    color: var(--primary-light);
+    border-color: var(--primary);
+    background: rgba(13, 148, 136, 0.1);
+}
+
+
+/* ============================================================
+   20. AI CHAT INPUT
+============================================================ */
+
+.ai-chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 15px 18px;
+    border-top: 1px solid var(--border);
+}
+
+.ai-chat-form textarea {
+    min-height: 45px;
+    max-height: 130px;
+    resize: vertical;
+    background: var(--background-soft);
+}
+
+.ai-chat-form button {
+    flex-shrink: 0;
+    width: 46px;
+    height: 45px;
+    padding: 0;
+}
+
+.ai-disclaimer {
+    padding: 0 18px 15px;
+    color: #71869A;
+    font-size: 10px;
+    text-align: center;
+}
+
+
+/* ============================================================
+   21. FOOTER
+============================================================ */
+
+.dashboard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 22px 30px;
+    margin-top: 35px;
+    border-top: 1px solid var(--border);
+}
+
+.dashboard-footer p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* ============================================================
+   22. RESPONSIVE TABLET
+============================================================ */
+
+@media (max-width: 1100px) {
+
+    .study-planner-container,
+    .study-planner-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-container {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        max-width: none;
+    }
+
+    #notesContainer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ai-chat-layout {
+        grid-template-columns: 210px minmax(0, 1fr);
+    }
+
+    .past-question-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* ============================================================
+   23. RESPONSIVE MOBILE
+============================================================ */
+
+@media (max-width: 768px) {
+
+    .dashboard-content {
+        padding: 18px;
+    }
+
+    .section-header h2 {
+        font-size: 21px;
+    }
+
+    .section-header p {
+        font-size: 12px;
+    }
+
+    .past-question-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    #pastQuestionList,
+    #studentResultList,
+    #studentCertificateList {
+        grid-template-columns: 1fr;
+    }
+
+    #notesContainer {
+        grid-template-columns: 1fr;
+    }
+
+    .practice-setup-form {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-generator-form {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-chat-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-history-sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .ai-conversation-list {
+        max-height: 180px;
+    }
+
+    .ai-chat-main {
+        min-height: 550px;
+    }
+
+    .notification-statistics {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-footer {
+        padding: 18px;
+    }
+
+}
+
+
+/* ============================================================
+   24. SMALL MOBILE
+============================================================ */
+
+@media (max-width: 480px) {
+
+    .dashboard-content {
+        padding: 13px;
+    }
+
+    .section-header {
+        align-items: flex-start;
+    }
+
+    .notes-toolbar {
+        align-items: stretch;
+    }
+
+    .notes-toolbar input {
+        max-width: none;
+    }
+
+    .notification-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .notification-item {
+        flex-wrap: wrap;
+    }
+
+    .notification-actions {
+        width: 100%;
+    }
+
+    .attempt-navigation,
+    .practice-navigation {
+        align-items: stretch;
+    }
+
+    .attempt-navigation button,
+    .practice-navigation button {
+        flex: 1;
+    }
+
+    .ai-study-modes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ai-study-mode-btn {
+        width: 100%;
+    }
+
+    .ai-message {
+        max-width: 95%;
+    }
+
+    .ai-chat-header {
+        padding: 13px;
+    }
+
+    .ai-chat-form {
+        padding: 12px;
+    }
+
+    .dashboard-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
+
+
+/* ============================================================
+   END OF CSS PART 2
+============================================================ */

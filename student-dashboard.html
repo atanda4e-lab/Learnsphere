@@ -4,38 +4,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071525">
+
+    <meta name="description"
+        content="LearnSphere Student Dashboard - Learn, practise, track your progress and achieve academic excellence.">
 
     <title>Student Dashboard | LearnSphere</title>
 
+    <!-- GOOGLE FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- FONT AWESOME -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
+    <!-- DASHBOARD CSS -->
     <link rel="stylesheet" href="student-dashboard.css">
 </head>
 
 <body>
 
-    <!-- SIDEBAR -->
+    <!-- ==========================================
+         SIDEBAR
+    =========================================== -->
+
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar-brand">
+
             <a href="#" class="brand-logo">
-                <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
+                <span class="brand-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </span>
+
                 Learn<span>Sphere</span>
             </a>
 
-            <button class="sidebar-close" id="closeSidebarBtn">
+            <button
+                type="button"
+                class="sidebar-close"
+                id="closeSidebarBtn"
+                aria-label="Close sidebar">
+
                 <i class="fas fa-times"></i>
             </button>
+
         </div>
 
 
-        <!-- STUDENT PROFILE -->
+        <!-- STUDENT INFORMATION -->
+
         <div class="sidebar-user">
+
             <div class="user-avatar">
                 <i class="fas fa-user-graduate"></i>
             </div>
@@ -46,77 +72,150 @@
             </div>
 
             <i class="fas fa-ellipsis-v user-menu-icon"></i>
+
         </div>
 
 
-        <!-- NAVIGATION -->
+        <!-- SIDEBAR NAVIGATION -->
+
         <nav class="sidebar-navigation">
 
             <p class="nav-label">MAIN MENU</p>
 
-            <a href="#" class="sidebar-link active" data-section="overview">
+            <a href="#overview"
+                class="sidebar-link active"
+                data-section="overview">
+
                 <i class="fas fa-th-large"></i>
                 <span>Overview</span>
             </a>
 
-            <a href="#" class="sidebar-link" data-section="explore">
-    <i class="fas fa-compass"></i>
-    <span>Explore Courses</span>
-</a>
 
-<a href="battle-arena.html" class="sidebar-link">
-    <i class="fas fa-gamepad"></i>
-    <span>Battle Arena</span>
-</a>
+            <a href="#explore"
+                class="sidebar-link"
+                data-section="explore">
 
-<a href="#" class="sidebar-link" data-section="ai-assistant">
-    <i class="fas fa-robot"></i>
-    <span>LearnSphere AI</span>
-    <span class="nav-badge">NEW</span>
-</a>
+                <i class="fas fa-compass"></i>
+                <span>Explore Courses</span>
+            </a>
 
-<a href="#" class="sidebar-link" data-section="courses">
-    <i class="fas fa-book-open"></i>
-    <span>My Learning</span>
-</a>
-            <a href="#" class="sidebar-link" data-section="notes">
-    <i class="fas fa-sticky-note"></i>
-    <span>My Study Notes</span>
-</a>
+
+            <a href="battle-arena.html" class="sidebar-link">
+
+                <i class="fas fa-gamepad"></i>
+                <span>Battle Arena</span>
+            </a>
+
+
+            <a href="#ai-assistant"
+                class="sidebar-link"
+                data-section="ai-assistant">
+
+                <i class="fas fa-robot"></i>
+                <span>LearnSphere AI</span>
+                <span class="nav-badge">NEW</span>
+            </a>
+
+
+            <a href="#courses"
+                class="sidebar-link"
+                data-section="courses">
+
+                <i class="fas fa-book-open"></i>
+                <span>My Learning</span>
+            </a>
+
+
+            <a href="#notes"
+                class="sidebar-link"
+                data-section="notes">
+
+                <i class="fas fa-sticky-note"></i>
+                <span>My Study Notes</span>
+            </a>
+
+
+            <a href="#study-planner"
+                class="sidebar-link"
+                data-section="study-planner">
+
+                <i class="fas fa-calendar-check"></i>
+                <span>Study Planner</span>
+            </a>
+
+
+            <a href="#past-questions"
+                class="sidebar-link"
+                data-section="past-questions">
+
+                <i class="fas fa-file-circle-question"></i>
+                <span>Past Questions</span>
+            </a>
+
+
+            <a href="#practice-questions"
+                class="sidebar-link"
+                data-section="practice-questions">
+
+                <i class="fas fa-pen-to-square"></i>
+                <span>Practice Questions</span>
+            </a>
 
 
             <p class="nav-label">ACADEMIC</p>
 
-            <a href="#" class="sidebar-link" data-section="results">
+
+            <a href="#results"
+                class="sidebar-link"
+                data-section="results">
+
                 <i class="fas fa-chart-column"></i>
                 <span>My Results</span>
             </a>
 
-            <a href="#" class="sidebar-link" data-section="certificates">
+
+            <a href="#certificates"
+                class="sidebar-link"
+                data-section="certificates">
+
                 <i class="fas fa-award"></i>
                 <span>Certificates</span>
             </a>
 
-            <a href="#" class="sidebar-link" data-section="announcements">
+
+            <a href="#announcements"
+                class="sidebar-link"
+                data-section="announcements">
+
                 <i class="fas fa-bullhorn"></i>
                 <span>Announcements</span>
             </a>
-            
 
-            <a href="#" class="sidebar-link" data-section="notifications">
+
+            <a href="#notifications"
+                class="sidebar-link"
+                data-section="notifications">
+
                 <i class="fas fa-bell"></i>
                 <span>Notifications</span>
                 <span id="notificationNavCount" class="nav-badge"></span>
             </a>
-            <a href="verify-certificate.html" class="nav-link">
-    <i class="fas fa-certificate"></i>
-    <span>Verify Certificate</span>
-</a>
+
+
+            <a href="verify-certificate.html" class="sidebar-link">
+
+                <i class="fas fa-certificate"></i>
+                <span>Verify Certificate</span>
+            </a>
 
 
             <p class="nav-label">ACCOUNT</p>
 
-            <a href="#" class="sidebar-link" data-section="profile">
+
+            <a href="#profile"
+                class="sidebar-link"
+                data-section="profile">
+
                 <i class="fas fa-user-circle"></i>
                 <span>My Profile</span>
             </a>
@@ -125,9 +224,11 @@
 
 
         <!-- SIDEBAR FOOTER -->
+
         <div class="sidebar-bottom">
 
             <div class="sidebar-help">
+
                 <div class="help-icon">
                     <i class="fas fa-headset"></i>
                 </div>
@@ -136,9 +237,15 @@
                     <h4>Need Help?</h4>
                     <p>We're here to help you.</p>
                 </div>
+
             </div>
 
-            <button id="logoutBtn" class="logout-button">
+
+            <button
+                type="button"
+                id="logoutBtn"
+                class="logout-button">
+
                 <i class="fas fa-sign-out-alt"></i>
                 <span>Sign Out</span>
             </button>
@@ -149,21 +256,32 @@
 
 
     <!-- SIDEBAR OVERLAY -->
+
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 
-    <!-- MAIN CONTENT -->
+    <!-- ==========================================
+         MAIN CONTENT
+    =========================================== -->
+
     <main class="main-content">
 
 
         <!-- TOP HEADER -->
+
         <header class="top-header">
 
             <div class="header-left">
 
-                <button class="menu-toggle" id="menuBtn">
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menuBtn"
+                    aria-label="Open sidebar">
+
                     <i class="fas fa-bars"></i>
                 </button>
+
 
                 <div class="header-title">
                     <h2>Student Dashboard</h2>
@@ -173,31 +291,57 @@
             </div>
 
 
-           <div class="header-right">
+            <div class="header-right">
 
-    <div class="header-date" id="dashboardDate"></div>
+                <div class="header-date" id="dashboardDate"></div>
 
-    <!-- THEME TOGGLE -->
-    <button class="theme-toggle" id="themeToggle" title="Switch theme">
-        <i class="fas fa-moon" id="themeIcon"></i>
-        <span id="themeText">Dark Mode</span>
-    </button>
 
-    <div class="notification-wrapper">
+                <!-- THEME TOGGLE -->
 
-                    <button class="notification-button" id="notificationBell">
+                <button
+                    type="button"
+                    class="theme-toggle"
+                    id="themeToggle"
+                    title="Switch theme">
+
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+
+
+                <!-- NOTIFICATION BELL -->
+
+                <div class="notification-wrapper">
+
+                    <button
+                        type="button"
+                        class="notification-button"
+                        id="notificationBell"
+                        aria-label="Notifications">
+
                         <i class="far fa-bell"></i>
                         <span id="notificationBadge"></span>
                     </button>
 
-                    <div class="notification-dropdown" id="notificationDropdown">
+
+                    <div
+                        class="notification-dropdown"
+                        id="notificationDropdown">
 
                         <div class="dropdown-heading">
+
                             <div>
                                 <h3>Notifications</h3>
-                                <p>You have <span id="dropdownUnreadCount">0</span> unread notifications</p>
+
+                                <p>
+                                    You have
+                                    <span id="dropdownUnreadCount">0</span>
+                                    unread notifications
+                                </p>
                             </div>
+
                         </div>
+
 
                         <div id="notificationDropdownList">
                             <p>No notifications available.</p>
@@ -212,109 +356,177 @@
         </header>
 
 
-        <!-- PAGE CONTENT -->
+        <!-- ==========================================
+             DASHBOARD CONTENT
+        =========================================== -->
+
         <div class="dashboard-content">
 
 
             <!-- =====================================
-                 OVERVIEW
+                 OVERVIEW SECTION
             ====================================== -->
 
-            <section id="overview" class="dashboard-section active">
+            <section
+                id="overview"
+                class="dashboard-section active">
+
 
                 <!-- WELCOME BANNER -->
+
                 <div class="welcome-banner">
 
                     <div class="welcome-content">
 
-                        <span class="welcome-tag">YOUR LEARNING JOURNEY</span>
+                        <span class="welcome-tag">
+                            YOUR LEARNING JOURNEY
+                        </span>
 
-                        <h1>Welcome back, <span id="welcomeName">Student</span>!</h1>
+                        <h1>
+                            Welcome back,
+                            <span id="welcomeName">Student</span>!
+                        </h1>
 
                         <p>
                             Every lesson brings you closer to your goals.
                             Keep learning and make today count.
                         </p>
 
-                        <a href="#" class="primary-button" data-section="explore">
+
+                        <a
+                            href="#explore"
+                            class="primary-button"
+                            data-section="explore">
+
                             Explore Courses
                             <i class="fas fa-arrow-right"></i>
                         </a>
 
                     </div>
 
+
                     <div class="welcome-illustration">
+
                         <i class="fas fa-graduation-cap"></i>
+
                         <span class="decoration decoration-one"></span>
                         <span class="decoration decoration-two"></span>
+
                     </div>
 
                 </div>
 
 
-                <!-- STATISTICS -->
+                <!-- ==================================
+                     STATISTICS
+                =================================== -->
+
                 <div class="statistics-grid">
 
+
+                    <!-- ENROLLED COURSES -->
+
                     <div class="stat-card">
+
                         <div class="stat-card-top">
+
                             <span class="stat-icon purple">
                                 <i class="fas fa-book-open"></i>
                             </span>
-                            <span class="stat-label">MY COURSES</span>
+
+                            <span class="stat-label">
+                                MY COURSES
+                            </span>
+
                         </div>
 
                         <h2 id="enrolledCourses">0</h2>
                         <p>Enrolled courses</p>
+
                     </div>
 
 
+                    <!-- COMPLETED LESSONS -->
+
                     <div class="stat-card">
+
                         <div class="stat-card-top">
+
                             <span class="stat-icon blue">
                                 <i class="fas fa-book-reader"></i>
                             </span>
-                            <span class="stat-label">LESSONS</span>
+
+                            <span class="stat-label">
+                                LESSONS
+                            </span>
+
                         </div>
 
                         <h2 id="completedLessons">0</h2>
                         <p>Completed lessons</p>
+
                     </div>
 
 
+                    <!-- COMPLETED QUIZZES -->
+
                     <div class="stat-card">
+
                         <div class="stat-card-top">
+
                             <span class="stat-icon orange">
                                 <i class="fas fa-clipboard-check"></i>
                             </span>
-                            <span class="stat-label">QUIZZES</span>
+
+                            <span class="stat-label">
+                                QUIZZES
+                            </span>
+
                         </div>
 
                         <h2 id="completedQuizzes">0</h2>
                         <p>Completed quizzes</p>
+
                     </div>
 
 
+                    <!-- CERTIFICATES -->
+
                     <div class="stat-card">
+
                         <div class="stat-card-top">
+
                             <span class="stat-icon green">
                                 <i class="fas fa-certificate"></i>
                             </span>
-                            <span class="stat-label">ACHIEVEMENTS</span>
+
+                            <span class="stat-label">
+                                ACHIEVEMENTS
+                            </span>
+
                         </div>
 
                         <h2 id="earnedCertificates">0</h2>
                         <p>Certificates earned</p>
+
                     </div>
 
                 </div>
 
 
-                <!-- LEARNING PROGRESS -->
+                <!-- ==================================
+                     LEARNING PROGRESS
+                =================================== -->
+
                 <div class="overview-grid">
+
+
+                    <!-- OVERALL PROGRESS -->
 
                     <div class="content-card progress-card">
 
                         <div class="card-header">
+
                             <div>
                                 <h3>Overall Learning Progress</h3>
                                 <p>Track your academic development.</p>
@@ -323,20 +535,34 @@
                             <span class="card-header-icon">
                                 <i class="fas fa-chart-line"></i>
                             </span>
+
                         </div>
+
 
                         <div class="overall-progress">
 
                             <div class="progress-info">
+
                                 <span>Course completion</span>
-                                <strong id="overallProgressText">0%</strong>
+
+                                <strong id="overallProgressText">
+                                    0%
+                                </strong>
+
                             </div>
 
+
                             <div class="progress-track">
-                                <div class="progress-fill" id="overallProgressBar"></div>
+
+                                <div
+                                    class="progress-fill"
+                                    id="overallProgressBar">
+                                </div>
+
                             </div>
 
                         </div>
+
 
                         <p id="overallProgressDetails">
                             Start learning to track your progress.
@@ -345,9 +571,12 @@
                     </div>
 
 
+                    <!-- WEEKLY GOAL -->
+
                     <div class="content-card weekly-card">
 
                         <div class="card-header">
+
                             <div>
                                 <h3>Weekly Learning Goal</h3>
                                 <p>Make progress every week.</p>
@@ -356,20 +585,33 @@
                             <span class="card-header-icon">
                                 <i class="fas fa-bullseye"></i>
                             </span>
+
                         </div>
 
-                        <h2 id="weeklyGoalText">0 of 5 lessons completed this week</h2>
+
+                        <h2 id="weeklyGoalText">
+                            0 of 5 lessons completed this week
+                        </h2>
+
 
                         <div class="progress-track">
-                            <div class="progress-fill" id="weeklyGoalProgress"></div>
+
+                            <div
+                                class="progress-fill"
+                                id="weeklyGoalProgress">
+                            </div>
+
                         </div>
 
                     </div>
 
 
+                    <!-- LEARNING STREAK -->
+
                     <div class="content-card streak-card">
 
                         <div class="card-header">
+
                             <div>
                                 <h3>Learning Streak</h3>
                                 <p>Consistency creates success.</p>
@@ -378,11 +620,15 @@
                             <span class="card-header-icon">
                                 <i class="fas fa-fire"></i>
                             </span>
+
                         </div>
 
+
                         <div class="streak-number">
+
                             <h2 id="learningStreak">0</h2>
                             <span>Days</span>
+
                         </div>
 
                         <p>Keep your learning streak alive!</p>
@@ -392,76 +638,129 @@
                 </div>
 
 
-                <!-- CONTINUE LEARNING -->
+                <!-- ==================================
+                     CONTINUE LEARNING
+                =================================== -->
+
                 <div class="content-card continue-card">
 
                     <div class="section-heading">
+
                         <div>
                             <h2>Continue Learning</h2>
                             <p>Pick up where you left off.</p>
                         </div>
 
-                        <a href="#" data-section="courses" class="text-link">
+
+                        <a
+                            href="#courses"
+                            data-section="courses"
+                            class="text-link">
+
                             My Courses
                             <i class="fas fa-arrow-right"></i>
                         </a>
+
                     </div>
 
+
                     <div id="continueLearningContainer">
-                        <p>Your recent learning activity will appear here.</p>
+
+                        <p>
+                            Your recent learning activity will appear here.
+                        </p>
+
                     </div>
 
                 </div>
 
             </section>
-
-
-
-            <!-- =====================================
+                        <!-- =====================================
                  EXPLORE COURSES
             ====================================== -->
 
             <section id="explore" class="dashboard-section">
 
                 <div class="page-introduction">
+
                     <span class="page-tag">LEARN SOMETHING NEW</span>
+
                     <h1>Explore Courses</h1>
-                    <p>Discover courses designed to build your knowledge and skills.</p>
+
+                    <p>
+                        Discover courses designed to build your knowledge and skills.
+                    </p>
+
                 </div>
 
+
+                <!-- COURSE SEARCH AND FILTERS -->
 
                 <div class="course-search-panel">
 
                     <div class="search-input">
+
                         <i class="fas fa-search"></i>
-                        <input type="text" id="courseSearch" placeholder="Search courses...">
+
+                        <input
+                            type="text"
+                            id="courseSearch"
+                            placeholder="Search courses..."
+                        >
+
                     </div>
 
+
                     <select id="departmentFilter">
+
                         <option value="">All Departments</option>
+
                     </select>
 
+
                     <select id="levelFilter">
+
                         <option value="">All Levels</option>
                         <option value="100">100 Level</option>
                         <option value="200">200 Level</option>
                         <option value="300">300 Level</option>
                         <option value="400">400 Level</option>
                         <option value="500">500 Level</option>
+
                     </select>
 
                 </div>
 
 
+                <!-- AVAILABLE COURSES -->
+
                 <div class="results-heading">
+
                     <h3>Available Courses</h3>
-                    <span><strong id="availableCourseCount">0</strong> courses found</span>
+
+                    <span>
+                        <strong id="availableCourseCount">0</strong>
+                        courses found
+                    </span>
+
                 </div>
 
-                <div id="exploreCourseList" class="course-grid"></div>
+
+                <!-- IMPORTANT: JAVASCRIPT RENDERING CONTAINER -->
+
+                <div
+                    id="exploreCourseList"
+                    class="course-grid">
+
+                    <div class="empty-state">
+                        <i class="fas fa-book-open"></i>
+                        <h3>Loading Courses</h3>
+                        <p>Available courses will appear here.</p>
+                    </div>
+
+                </div>
 
             </section>
-
 
 
             <!-- =====================================
@@ -471,72 +770,785 @@
             <section id="courses" class="dashboard-section">
 
                 <div class="page-introduction">
+
                     <span class="page-tag">YOUR ACADEMIC SPACE</span>
+
                     <h1>My Learning</h1>
-                    <p>Manage your enrolled courses and track your progress.</p>
+
+                    <p>
+                        Manage your enrolled courses and track your progress.
+                    </p>
+
                 </div>
 
-                <div id="studentCourseList" class="course-grid"></div>
+
+                <div class="results-heading">
+
+                    <h3>My Enrolled Courses</h3>
+
+                    <span>
+                        <strong id="myCourseCount">0</strong>
+                        enrolled courses
+                    </span>
+
+                </div>
+
+
+                <!-- IMPORTANT: JAVASCRIPT RENDERING CONTAINER -->
+
+                <div
+                    id="studentCourseList"
+                    class="course-grid">
+
+                    <div class="empty-state">
+                        <i class="fas fa-book-reader"></i>
+                        <h3>Loading Your Courses</h3>
+                        <p>Your enrolled courses will appear here.</p>
+                    </div>
+
+                </div>
 
             </section>
 
-            <!-- MY STUDY NOTES SECTION -->
 
-<section id="notes" class="dashboard-section">
+            <!-- =====================================
+                 STUDY PLANNER
+            ====================================== -->
 
-    <div class="section-header">
-        <h2>My Study Notes</h2>
-        <p>Create and manage your personal study notes.</p>
-    </div>
+            <section id="study-planner" class="dashboard-section">
 
-    <div class="notes-container">
+                <div class="page-introduction">
 
-        <button id="addNoteBtn" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Add New Note
-        </button>
+                    <span class="page-tag">PLAN YOUR SUCCESS</span>
 
-        <input
-            type="text"
-            id="searchNotes"
-            placeholder="Search your notes..."
-        >
+                    <h1>Study Planner</h1>
 
-     <!-- NOTE FORM -->
+                    <p>
+                        Create a realistic study schedule, monitor your tasks
+                        and stay consistent.
+                    </p>
 
-<div id="noteForm" style="display: none;">
+                </div>
 
-    <input
-        type="text"
-        id="noteTitle"
-        placeholder="Enter note title"
-    >
 
-    <textarea
-        id="noteContent"
-        placeholder="Write your study notes here..."
-        rows="8"
-    ></textarea>
+                <!-- CREATE STUDY PLAN -->
 
-    <button id="saveNoteBtn" class="btn btn-primary">
-        Save Note
-    </button>
+                <div class="content-card study-planner-card">
 
-    <button id="cancelNoteBtn" class="btn">
-        Cancel
-    </button>
+                    <div class="section-heading">
 
-</div>
+                        <div>
+                            <h2 id="studyPlanFormHeading">
+                                Create a Study Plan
+                            </h2>
 
-<!-- DISPLAY NOTES -->
+                            <p>
+                                Add a course, topic and study date.
+                            </p>
+                        </div>
 
-<div id="notesContainer">
-    <!-- Saved notes will appear here -->
-</div>
+                    </div>
 
-    </div>
 
-</section>
+                    <form id="studyPlanForm" class="study-plan-form">
 
+                        <input
+                            type="hidden"
+                            id="studyPlanId"
+                        >
+
+
+                        <div class="form-group">
+
+                            <label for="studyPlanTitle">
+                                Study task
+                            </label>
+
+                            <input
+                                id="studyPlanTitle"
+                                type="text"
+                                placeholder="e.g. Read Introduction to Algorithms"
+                                required
+                                maxlength="120"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="studyPlanCourse">
+                                Course
+                            </label>
+
+                            <select id="studyPlanCourse">
+
+                                <option value="">
+                                    Select a course (optional)
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="studyPlanDate">
+                                Study date
+                            </label>
+
+                            <input
+                                id="studyPlanDate"
+                                type="date"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="studyPlanTime">
+                                Study time
+                            </label>
+
+                            <input
+                                id="studyPlanTime"
+                                type="time"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="studyPlanDuration">
+                                Duration (minutes)
+                            </label>
+
+                            <input
+                                id="studyPlanDuration"
+                                type="number"
+                                min="5"
+                                max="720"
+                                value="60"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="studyPlanPriority">
+                                Priority
+                            </label>
+
+                            <select id="studyPlanPriority">
+
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                                <option value="high">High</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group form-group-wide">
+
+                            <label for="studyPlanNotes">
+                                Notes (optional)
+                            </label>
+
+                            <textarea
+                                id="studyPlanNotes"
+                                rows="3"
+                                placeholder="What do you want to cover?"
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="study-plan-actions">
+
+                            <button
+                                type="submit"
+                                id="saveStudyPlanBtn"
+                                class="primary-button">
+
+                                <i class="fas fa-plus"></i>
+                                Save Study Plan
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                id="cancelStudyPlanEdit"
+                                class="secondary-button"
+                                hidden>
+
+                                Cancel Edit
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- STUDY SCHEDULE -->
+
+                <div class="study-plan-toolbar">
+
+                    <h2>My Study Schedule</h2>
+
+
+                    <div class="study-plan-filters">
+
+                        <button
+                            type="button"
+                            class="active"
+                            data-plan-filter="all">
+
+                            All
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            data-plan-filter="pending">
+
+                            Pending
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            data-plan-filter="completed">
+
+                            Completed
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div id="studyPlanList" class="study-plan-list">
+
+                    <p>Your study plans will appear here.</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 PAST QUESTIONS
+            ====================================== -->
+
+            <section id="past-questions" class="dashboard-section">
+
+                <div class="page-introduction">
+
+                    <span class="page-tag">PREPARE WITH CONFIDENCE</span>
+
+                    <h1>Past Questions</h1>
+
+                    <p>
+                        Find and practise examination questions uploaded
+                        for your courses.
+                    </p>
+
+                </div>
+
+
+                <!-- FILTERS -->
+
+                <div class="content-card past-question-filter-card">
+
+                    <div class="question-filter-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="pastQuestionSearch">
+                                Search
+                            </label>
+
+                            <input
+                                type="search"
+                                id="pastQuestionSearch"
+                                placeholder="Search course or question..."
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="pastQuestionCourseFilter">
+                                Course
+                            </label>
+
+                            <select id="pastQuestionCourseFilter">
+
+                                <option value="">All courses</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="pastQuestionYearFilter">
+                                Year / Session
+                            </label>
+
+                            <select id="pastQuestionYearFilter">
+
+                                <option value="">All years</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="pastQuestionTypeFilter">
+                                Question type
+                            </label>
+
+                            <select id="pastQuestionTypeFilter">
+
+                                <option value="">All types</option>
+                                <option value="mcq">Multiple Choice</option>
+                                <option value="theory">Theory</option>
+                                <option value="mixed">Mixed</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PAST QUESTION COUNT -->
+
+                <div class="results-heading">
+
+                    <h3>Available Past Questions</h3>
+
+                    <span>
+                        <strong id="pastQuestionCount">0</strong>
+                        found
+                    </span>
+
+                </div>
+
+
+                <!-- PAST QUESTION LIST -->
+
+                <div
+                    id="pastQuestionList"
+                    class="past-question-list">
+
+                    <p>
+                        Past questions will appear here when available.
+                    </p>
+
+                </div>
+
+
+                <!-- PAST QUESTION ATTEMPT -->
+
+                <div
+                    id="pastQuestionAttempt"
+                    class="question-attempt-area"
+                    hidden>
+
+
+                    <div class="question-attempt-header">
+
+                        <div>
+
+                            <span class="page-tag">
+                                PAST QUESTION PRACTICE
+                            </span>
+
+                            <h2 id="pastQuestionAttemptTitle">
+                                Attempt Questions
+                            </h2>
+
+                            <p id="pastQuestionProgress">
+                                Question 1
+                            </p>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            id="closePastQuestionAttempt"
+                            class="secondary-button">
+
+                            Close
+
+                        </button>
+
+                    </div>
+
+
+                    <div id="pastQuestionContainer"></div>
+
+
+                    <div class="question-navigation">
+
+                        <button
+                            type="button"
+                            id="pastQuestionPrevious"
+                            class="secondary-button">
+
+                            Previous
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            id="pastQuestionNext"
+                            class="primary-button">
+
+                            Next
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            id="submitPastQuestionAttempt"
+                            class="primary-button"
+                            hidden>
+
+                            Submit Answers
+
+                        </button>
+
+                    </div>
+
+
+                    <div
+                        id="pastQuestionResult"
+                        aria-live="polite">
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 PRACTICE QUESTIONS
+            ====================================== -->
+
+            <section id="practice-questions" class="dashboard-section">
+
+                <div class="page-introduction">
+
+                    <span class="page-tag">LEARN BY DOING</span>
+
+                    <h1>Practice Questions</h1>
+
+                    <p>
+                        Build confidence with questions from the
+                        LearnSphere question bank.
+                    </p>
+
+                </div>
+
+
+                <!-- PRACTICE SETUP -->
+
+                <div class="content-card practice-setup-card">
+
+                    <h2>Set Up Your Practice</h2>
+
+                    <p>
+                        Choose a course, difficulty and number of questions.
+                    </p>
+
+
+                    <div class="question-filter-grid">
+
+
+                        <div class="form-group">
+
+                            <label for="practiceCourseFilter">
+                                Course
+                            </label>
+
+                            <select id="practiceCourseFilter">
+
+                                <option value="">
+                                    All available courses
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="practiceDifficultyFilter">
+                                Difficulty
+                            </label>
+
+                            <select id="practiceDifficultyFilter">
+
+                                <option value="">Any difficulty</option>
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="practiceQuestionCount">
+                                Number of questions
+                            </label>
+
+                            <select id="practiceQuestionCount">
+
+                                <option value="5">5 Questions</option>
+                                <option value="10" selected>10 Questions</option>
+                                <option value="15">15 Questions</option>
+                                <option value="20">20 Questions</option>
+                                <option value="30">30 Questions</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        id="startPracticeBtn"
+                        class="primary-button">
+
+                        <i class="fas fa-play"></i>
+                        Start Practice
+
+                    </button>
+
+                </div>
+
+
+                <!-- PRACTICE SESSION -->
+
+                <div
+                    id="practiceQuestionArea"
+                    class="practice-question-area"
+                    hidden>
+
+
+                    <div class="question-attempt-header">
+
+                        <div>
+
+                            <span class="page-tag">
+                                YOUR PRACTICE SESSION
+                            </span>
+
+                            <h2 id="practiceSessionTitle">
+                                Practice Session
+                            </h2>
+
+                            <p id="practiceQuestionProgress">
+                                Question 1 of 5
+                            </p>
+
+                        </div>
+
+
+                        <span
+                            id="practiceScorePreview"
+                            class="practice-score-preview">
+
+                            0 answered
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- PROGRESS BAR -->
+
+                    <div class="progress-track">
+
+                        <div
+                            id="practiceProgressBar"
+                            class="progress-fill">
+                        </div>
+
+                    </div>
+
+
+                    <!-- QUESTION DISPLAY -->
+
+                    <div id="practiceQuestionContainer"></div>
+
+
+                    <!-- QUESTION NAVIGATION -->
+
+                    <div class="question-navigation">
+
+                        <button
+                            type="button"
+                            id="practicePreviousBtn"
+                            class="secondary-button">
+
+                            Previous
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            id="practiceNextBtn"
+                            class="primary-button">
+
+                            Next
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            id="submitPracticeBtn"
+                            class="primary-button"
+                            hidden>
+
+                            Submit Practice
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PRACTICE RESULT -->
+
+                <div
+                    id="practiceResult"
+                    class="practice-result-panel"
+                    aria-live="polite">
+                </div>
+
+            </section>
+                        <!-- =====================================
+                 STUDY NOTES
+            ====================================== -->
+
+            <section id="notes" class="dashboard-section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>My Study Notes</h2>
+                        <p>Create and manage your personal study notes.</p>
+                    </div>
+                </div>
+
+
+                <div class="notes-container">
+
+                    <div class="notes-toolbar">
+
+                        <button
+                            type="button"
+                            id="addNoteBtn"
+                            class="btn btn-primary">
+
+                            <i class="fas fa-plus"></i>
+                            Add New Note
+
+                        </button>
+
+
+                        <input
+                            type="text"
+                            id="searchNotes"
+                            placeholder="Search your notes..."
+                        >
+
+                    </div>
+
+
+                    <div id="noteForm" style="display: none;">
+
+                        <input
+                            type="text"
+                            id="noteTitle"
+                            placeholder="Enter note title"
+                        >
+
+
+                        <textarea
+                            id="noteContent"
+                            placeholder="Write your study notes here..."
+                            rows="8">
+                        </textarea>
+
+
+                        <div class="form-actions">
+
+                            <button
+                                type="button"
+                                id="saveNoteBtn"
+                                class="btn btn-primary">
+
+                                Save Note
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                id="cancelNoteBtn"
+                                class="btn">
+
+                                Cancel
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div id="notesContainer"></div>
+
+                </div>
+
+            </section>
 
 
             <!-- =====================================
@@ -545,16 +1557,37 @@
 
             <section id="results" class="dashboard-section">
 
-                <div class="page-introduction">
-                    <span class="page-tag">ACADEMIC PERFORMANCE</span>
-                    <h1>My Results</h1>
-                    <p>Review your quiz scores and monitor your performance.</p>
+                <div class="section-header">
+
+                    <div>
+                        <h2>My Results</h2>
+                        <p>
+                            View your academic performance and quiz results.
+                        </p>
+                    </div>
+
                 </div>
 
-                <div id="studentResultList"></div>
+
+                <div
+                    id="studentResultList"
+                    class="results-container">
+
+                    <div class="empty-state">
+
+                        <i class="fas fa-chart-line"></i>
+
+                        <h3>No Results Yet</h3>
+
+                        <p>
+                            Your completed assessments will appear here.
+                        </p>
+
+                    </div>
+
+                </div>
 
             </section>
-
 
 
             <!-- =====================================
@@ -563,16 +1596,37 @@
 
             <section id="certificates" class="dashboard-section">
 
-                <div class="page-introduction">
-                    <span class="page-tag">YOUR ACHIEVEMENTS</span>
-                    <h1>My Certificates</h1>
-                    <p>View and download the certificates you have earned.</p>
+                <div class="section-header">
+
+                    <div>
+                        <h2>My Certificates</h2>
+                        <p>
+                            Access and manage your earned certificates.
+                        </p>
+                    </div>
+
                 </div>
 
-                <div id="studentCertificateList"></div>
+
+                <div
+                    id="studentCertificateList"
+                    class="certificates-container">
+
+                    <div class="empty-state">
+
+                        <i class="fas fa-certificate"></i>
+
+                        <h3>No Certificates Yet</h3>
+
+                        <p>
+                            Your earned certificates will appear here.
+                        </p>
+
+                    </div>
+
+                </div>
 
             </section>
-
 
 
             <!-- =====================================
@@ -581,16 +1635,39 @@
 
             <section id="announcements" class="dashboard-section">
 
-                <div class="page-introduction">
-                    <span class="page-tag">STAY INFORMED</span>
-                    <h1>Announcements</h1>
-                    <p>Important updates and information from LearnSphere.</p>
+                <div class="section-header">
+
+                    <div>
+                        <h2>Announcements</h2>
+
+                        <p>
+                            Stay updated with the latest information
+                            from LearnSphere.
+                        </p>
+                    </div>
+
                 </div>
 
-                <div id="announcementsList"></div>
+
+                <div
+                    id="announcementsList"
+                    class="announcements-container">
+
+                    <div class="empty-state">
+
+                        <i class="fas fa-bullhorn"></i>
+
+                        <h3>No Announcements</h3>
+
+                        <p>
+                            New announcements will appear here.
+                        </p>
+
+                    </div>
+
+                </div>
 
             </section>
-
 
 
             <!-- =====================================
@@ -599,53 +1676,109 @@
 
             <section id="notifications" class="dashboard-section">
 
-                <div class="page-introduction">
-                    <span class="page-tag">YOUR UPDATES</span>
+                <div class="section-header">
 
-                    <div class="notification-page-heading">
-                        <div>
-                            <h1>Notifications</h1>
-                            <p>Stay updated on your learning activities.</p>
-                        </div>
+                    <div>
+                        <h2>Notifications</h2>
 
-                        <button id="notificationPageMarkAllBtn" class="secondary-button">
-                            <i class="fas fa-check-double"></i>
-                            Mark all as read
-                        </button>
-                    </div>
-                </div>
-
-
-                <div class="notification-overview">
-
-                    <div class="notification-stat">
-                        <h2 id="totalNotifications">0</h2>
-                        <p>Total Notifications</p>
+                        <p>
+                            Manage your LearnSphere notifications.
+                        </p>
                     </div>
 
-                    <div class="notification-stat">
-                        <h2 id="pageUnreadNotifications">0</h2>
-                        <p>Unread Notifications</p>
-                    </div>
+
+                    <button
+                        type="button"
+                        id="notificationPageMarkAllBtn"
+                        class="btn btn-outline">
+
+                        <i class="fas fa-check-double"></i>
+                        Mark All as Read
+
+                    </button>
 
                 </div>
 
 
-                <div class="notification-filter">
+                <!-- NOTIFICATION STATISTICS -->
 
-                    <button class="active" data-notification-filter="all">All</button>
+                <div class="notification-statistics">
 
-                    <button data-notification-filter="unread">Unread</button>
+                    <div class="notification-stat-card">
 
-                    <button data-notification-filter="read">Read</button>
+                        <span>Total Notifications</span>
+
+                        <h3 id="totalNotifications">0</h3>
+
+                    </div>
+
+
+                    <div class="notification-stat-card">
+
+                        <span>Unread Notifications</span>
+
+                        <h3 id="pageUnreadNotifications">0</h3>
+
+                    </div>
 
                 </div>
 
 
-                <div id="notificationPageList"></div>
+                <!-- NOTIFICATION FILTERS -->
+
+                <div class="notification-filters">
+
+                    <button
+                        type="button"
+                        class="notification-filter active"
+                        data-notification-filter="all">
+
+                        All
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="notification-filter"
+                        data-notification-filter="unread">
+
+                        Unread
+
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="notification-filter"
+                        data-notification-filter="read">
+
+                        Read
+
+                    </button>
+
+                </div>
+
+
+                <!-- NOTIFICATION LIST -->
+
+                <div
+                    id="notificationPageList"
+                    class="notification-list">
+
+                    <div class="empty-state">
+
+                        <i class="fas fa-bell"></i>
+
+                        <h3>No Notifications</h3>
+
+                        <p>You are all caught up.</p>
+
+                    </div>
+
+                </div>
 
             </section>
-
 
 
             <!-- =====================================
@@ -654,49 +1787,100 @@
 
             <section id="profile" class="dashboard-section">
 
-                <div class="page-introduction">
-                    <span class="page-tag">ACCOUNT INFORMATION</span>
-                    <h1>My Profile</h1>
-                    <p>View your personal and academic information.</p>
+                <div class="section-header">
+
+                    <div>
+                        <h2>My Profile</h2>
+
+                        <p>
+                            View your LearnSphere account information.
+                        </p>
+                    </div>
+
                 </div>
 
 
-                <div class="profile-panel">
+                <div class="profile-container">
 
-                    <div class="profile-banner">
 
-                        <div class="profile-large-avatar">
-                            <i class="fas fa-user-graduate"></i>
+                    <!-- PROFILE CARD -->
+
+                    <div class="profile-card">
+
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
                         </div>
 
-                        <div>
-                            <h2 id="profileFullName">Student Name</h2>
-                            <p>LearnSphere Student</p>
-                        </div>
+
+                        <h3 id="profileFullName">
+                            Student
+                        </h3>
+
+
+                        <p id="profileEmail">
+                            student@example.com
+                        </p>
 
                     </div>
 
 
-                    <div class="profile-details-grid">
+                    <!-- PROFILE DETAILS -->
 
-                        <div class="profile-detail">
-                            <span><i class="fas fa-envelope"></i> Email Address</span>
-                            <h3 id="profileEmail">Loading...</h3>
+                    <div class="profile-details">
+
+
+                        <div class="profile-detail-item">
+
+                            <label>Full Name</label>
+
+                            <p id="profileDetailFullName">
+                                Not available
+                            </p>
+
                         </div>
 
-                        <div class="profile-detail">
-                            <span><i class="fas fa-building"></i> Department</span>
-                            <h3 id="profileDepartment">Loading...</h3>
+
+                        <div class="profile-detail-item">
+
+                            <label>Email Address</label>
+
+                            <p id="profileDetailEmail">
+                                Not available
+                            </p>
+
                         </div>
 
-                        <div class="profile-detail">
-                            <span><i class="fas fa-graduation-cap"></i> Academic Level</span>
-                            <h3 id="profileLevel">Loading...</h3>
+
+                        <div class="profile-detail-item">
+
+                            <label>Department</label>
+
+                            <p id="profileDepartment">
+                                Not available
+                            </p>
+
                         </div>
 
-                        <div class="profile-detail">
-                            <span><i class="fas fa-university"></i> University</span>
-                            <h3 id="profileUniversity">Loading...</h3>
+
+                        <div class="profile-detail-item">
+
+                            <label>Level</label>
+
+                            <p id="profileLevel">
+                                Not available
+                            </p>
+
+                        </div>
+
+
+                        <div class="profile-detail-item">
+
+                            <label>Institution</label>
+
+                            <p id="profileUniversity">
+                                Not available
+                            </p>
+
                         </div>
 
                     </div>
@@ -704,272 +1888,423 @@
                 </div>
 
             </section>
-           <!-- =====================================
-     LEARNSPHERE AI ASSISTANT
-===================================== -->
 
-<section class="dashboard-section" id="ai-assistant">
 
-    <div class="ai-header">
-        <div>
-            <span class="ai-label">
-                <i class="fas fa-sparkles"></i> YOUR AI LEARNING PARTNER
-            </span>
+            <!-- =====================================
+                 LEARNSPHERE AI
+            ====================================== -->
 
-            <h1>LearnSphere AI</h1>
+            <section id="ai-assistant" class="dashboard-section">
 
-            <p>
-                Your personal academic assistant. Ask questions,
-                understand difficult topics and prepare for exams.
-            </p>
-        </div>
-
-        <div class="ai-header-icon">
-            <i class="fas fa-robot"></i>
-        </div>
-    </div>
-    <!-- AI PRACTICE QUESTION GENERATOR -->
-
-<div class="ai-practice-panel">
-
-    <div class="ai-practice-heading">
-        <div>
-            <span class="ai-label">
-                <i class="fas fa-brain"></i> TEST YOUR KNOWLEDGE
-            </span>
-
-            <h2>Practice Question Generator</h2>
-
-            <p>Generate questions and challenge your understanding.</p>
-        </div>
-
-        <div class="ai-practice-icon">
-            <i class="fas fa-clipboard-question"></i>
-        </div>
-    </div>
-
-    <div class="ai-practice-form">
-
-        <div class="ai-practice-field">
-            <label for="aiPracticeTopic">Topic or Course</label>
-
-            <input
-                type="text"
-                id="aiPracticeTopic"
-                placeholder="e.g. Artificial Intelligence"
-            >
-        </div>
-
-        <div class="ai-practice-field">
-            <label for="aiPracticeType">Question Type</label>
-
-            <select id="aiPracticeType">
-                <option value="Multiple Choice">Multiple Choice (MCQ)</option>
-                <option value="Theory">Theory Questions</option>
-                <option value="Mixed">Mixed Questions</option>
-            </select>
-        </div>
-
-        <div class="ai-practice-field">
-            <label for="aiPracticeDifficulty">Difficulty</label>
-
-            <select id="aiPracticeDifficulty">
-                <option value="Easy">Easy</option>
-                <option value="Medium" selected>Medium</option>
-                <option value="Hard">Hard</option>
-            </select>
-        </div>
-
-        <div class="ai-practice-field">
-            <label for="aiPracticeCount">Number of Questions</label>
-
-            <select id="aiPracticeCount">
-                <option value="5">5 Questions</option>
-                <option value="10" selected>10 Questions</option>
-                <option value="15">15 Questions</option>
-                <option value="20">20 Questions</option>
-            </select>
-        </div>
-
-    </div>
-
-    <button type="button" id="generateAIPractice">
-        <i class="fas fa-wand-magic-sparkles"></i>
-        Generate Practice Questions
-    </button>
-
-</div>
-
-    <div class="ai-workspace">
-
-        <!-- CONVERSATION SIDEBAR -->
-
-        <aside class="ai-history-panel">
-
-            <button type="button" id="newAIChat">
-                <i class="fas fa-plus"></i>
-                New Chat
-            </button>
-
-            <div class="ai-history-heading">
-                <h3><i class="fas fa-history"></i> Recent Chats</h3>
-            </div>
-
-            <div id="aiConversationList" class="ai-conversation-list">
-                <p class="ai-history-empty">Your conversations will appear here.</p>
-            </div>
-
-        </aside>
-
-        <!-- CHAT AREA -->
-
-        <div class="ai-chat-container">
-
-            <div class="ai-chat-top">
-
-                <div class="ai-status">
-                    <span class="ai-status-dot"></span>
+                <div class="section-header">
 
                     <div>
-                        <h3>LearnSphere Assistant</h3>
-                        <p>Your learning companion</p>
-                    </div>
-                </div>
-                <!-- AI STUDY MODE -->
+                        <h2>LearnSphere AI</h2>
 
-<div class="ai-study-mode">
-
-    <div class="ai-study-mode-heading">
-        <h3><i class="fas fa-graduation-cap"></i> Study Mode</h3>
-        <p>Choose how you want LearnSphere AI to teach you.</p>
-    </div>
-
-    <div class="ai-study-mode-options">
-
-        <button type="button" class="ai-study-mode-btn active" data-mode="explain">
-            <i class="fas fa-lightbulb"></i>
-            <span>Explain</span>
-        </button>
-
-        <button type="button" class="ai-study-mode-btn" data-mode="summarise">
-            <i class="fas fa-file-lines"></i>
-            <span>Summarise</span>
-        </button>
-
-        <button type="button" class="ai-study-mode-btn" data-mode="quiz">
-            <i class="fas fa-clipboard-question"></i>
-            <span>Quiz Me</span>
-        </button>
-
-        <button type="button" class="ai-study-mode-btn" data-mode="teach">
-            <i class="fas fa-chalkboard-user"></i>
-            <span>Teach Me</span>
-        </button>
-
-    </div>
-
-</div>
-
-                <button type="button" id="clearAIChat">
-                    <i class="fas fa-trash"></i>
-                    Clear Chat
-                </button>
-
-            </div>
-
-            <div class="ai-messages" id="aiMessages">
-
-                <div class="ai-welcome-message">
-
-                    <div class="ai-welcome-icon">
-                        <i class="fas fa-robot"></i>
+                        <p>
+                            Your personal AI-powered learning assistant.
+                        </p>
                     </div>
 
-                    <h2>Hello, welcome to LearnSphere AI!</h2>
+                </div>
 
-                    <p>
-                        I'm here to make learning easier.
-                        What would you like to learn today?
-                    </p>
+
+                <!-- AI PRACTICE QUESTION GENERATOR -->
+
+                <div class="ai-practice-generator">
+
+                    <div class="ai-generator-header">
+
+                        <i class="fas fa-wand-magic-sparkles"></i>
+
+                        <div>
+                            <h3>AI Practice Question Generator</h3>
+
+                            <p>
+                                Generate practice questions for your studies.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="ai-generator-form">
+
+
+                        <div class="form-group">
+
+                            <label for="aiPracticeTopic">
+                                Course or Topic
+                            </label>
+
+                            <input
+                                type="text"
+                                id="aiPracticeTopic"
+                                placeholder="e.g. Introduction to Programming"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="aiPracticeType">
+                                Question Type
+                            </label>
+
+                            <select id="aiPracticeType">
+
+                                <option value="mcq">
+                                    Multiple Choice
+                                </option>
+
+                                <option value="theory">
+                                    Theory Questions
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="aiPracticeDifficulty">
+                                Difficulty
+                            </label>
+
+                            <select id="aiPracticeDifficulty">
+
+                                <option value="easy">Easy</option>
+
+                                <option value="medium" selected>
+                                    Medium
+                                </option>
+
+                                <option value="hard">Hard</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="aiPracticeCount">
+                                Number of Questions
+                            </label>
+
+                            <select id="aiPracticeCount">
+
+                                <option value="5">5 Questions</option>
+
+                                <option value="10" selected>
+                                    10 Questions
+                                </option>
+
+                                <option value="15">15 Questions</option>
+
+                                <option value="20">20 Questions</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            id="generateAIPractice"
+                            class="btn btn-primary">
+
+                            <i class="fas fa-magic"></i>
+                            Generate Questions
+
+                        </button>
+
+                    </div>
 
                 </div>
 
-            </div>
 
-            <div class="ai-suggestions">
+                <!-- AI CHAT LAYOUT -->
 
-                <p>TRY ASKING</p>
+                <div class="ai-chat-layout">
 
-                <div class="ai-suggestion-list">
 
-                    <button type="button" class="ai-suggestion">
-                        Explain Artificial Intelligence
-                    </button>
+                    <!-- CONVERSATION HISTORY -->
 
-                    <button type="button" class="ai-suggestion">
-                        Teach me JavaScript basics
-                    </button>
+                    <aside class="ai-history-sidebar">
 
-                    <button type="button" class="ai-suggestion">
-                        Give me 5 practice questions
-                    </button>
+                        <div class="ai-history-header">
 
-                    <button type="button" class="ai-suggestion">
-                        Help me prepare for exams
-                    </button>
+                            <h3>Conversations</h3>
+
+
+                            <button
+                                type="button"
+                                id="newAIChat"
+                                class="btn btn-primary"
+                                title="New conversation">
+
+                                <i class="fas fa-plus"></i>
+
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            id="aiConversationList"
+                            class="ai-conversation-list">
+
+                            <div class="empty-state">
+                                <p>No conversations yet.</p>
+                            </div>
+
+                        </div>
+
+                    </aside>
+
+
+                    <!-- AI CHAT MAIN -->
+
+                    <div class="ai-chat-main">
+
+
+                        <!-- CHAT HEADER -->
+
+                        <div class="ai-chat-header">
+
+                            <div class="ai-chat-brand">
+
+                                <div class="ai-avatar">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+
+
+                                <div>
+                                    <h3>LearnSphere AI</h3>
+
+                                    <span>
+                                        Ready to help you learn
+                                    </span>
+                                </div>
+
+                            </div>
+
+
+                            <button
+                                type="button"
+                                id="clearAIChat"
+                                class="btn btn-outline"
+                                title="Clear conversation">
+
+                                <i class="fas fa-trash"></i>
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- AI STUDY MODES -->
+
+                        <div class="ai-study-modes">
+
+                            <button
+                                type="button"
+                                class="ai-study-mode-btn"
+                                data-mode="explain">
+
+                                <i class="fas fa-lightbulb"></i>
+                                Explain
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ai-study-mode-btn"
+                                data-mode="summarise">
+
+                                <i class="fas fa-align-left"></i>
+                                Summarise
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ai-study-mode-btn"
+                                data-mode="quiz">
+
+                                <i class="fas fa-question-circle"></i>
+                                Quiz Me
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ai-study-mode-btn"
+                                data-mode="teach">
+
+                                <i class="fas fa-graduation-cap"></i>
+                                Teach Me
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- AI MESSAGES -->
+
+                        <div
+                            id="aiMessages"
+                            class="ai-messages">
+
+                            <div class="ai-welcome-message">
+
+                                <div class="ai-avatar">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+
+
+                                <h3>
+                                    Hello! I'm LearnSphere AI.
+                                </h3>
+
+
+                                <p>
+                                    Ask me questions about your courses,
+                                    request explanations, or get help
+                                    preparing for your examinations.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- AI SUGGESTIONS -->
+
+                        <div class="ai-suggestions">
+
+                            <button
+                                type="button"
+                                class="ai-suggestion">
+
+                                Explain a difficult topic
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ai-suggestion">
+
+                                Give me practice questions
+
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="ai-suggestion">
+
+                                Help me prepare for exams
+
+                            </button>
+
+                        </div>
+
+
+                        <!-- AI INPUT -->
+
+                        <form
+                            id="aiChatForm"
+                            class="ai-chat-form">
+
+
+                            <textarea
+                                id="aiUserInput"
+                                placeholder="Ask LearnSphere AI anything..."
+                                rows="1">
+                            </textarea>
+
+
+                            <button
+                                type="submit"
+                                id="aiSendButton"
+                                class="btn btn-primary"
+                                title="Send message">
+
+                                <i class="fas fa-paper-plane"></i>
+
+                            </button>
+
+                        </form>
+
+
+                        <p class="ai-disclaimer">
+
+                            LearnSphere AI can make mistakes.
+                            Always verify important academic information.
+
+                        </p>
+
+                    </div>
 
                 </div>
 
-            </div>
+            </section>
 
-            <form class="ai-input-area" id="aiChatForm">
 
-                <textarea
-                    id="aiUserInput"
-                    placeholder="Ask LearnSphere AI anything..."
-                    rows="1"
-                    required
-                ></textarea>
+            <!-- =====================================
+                 FOOTER
+            ====================================== -->
 
-                <button type="submit" id="aiSendButton">
-                    <i class="fas fa-paper-plane"></i>
-                </button>
+            <footer class="dashboard-footer">
 
-            </form>
+                <p>
+                    &copy;
+                    <span id="currentYear"></span>
+                    LearnSphere. All rights reserved.
+                </p>
 
-            <p class="ai-disclaimer">
-                <i class="fas fa-info-circle"></i>
-                AI can make mistakes. Always verify important academic information.
-            </p>
 
-        </div>
+                <p>
+                    Learn. Practice. Achieve.
+                </p>
 
-    </div>
-
-</section>
-
+            </footer>
 
         </div>
-
-
-        <!-- FOOTER -->
-        <footer class="dashboard-footer">
-            <p>
-                &copy; <span id="currentYear">2026</span>
-                LearnSphere. All rights reserved.
-            </p>
-        </footer>
 
     </main>
 
 
-    <!-- PDF GENERATION LIBRARY -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- ==========================================
+         EXTERNAL LIBRARIES
+    =========================================== -->
 
-    <!-- FIREBASE DASHBOARD JAVASCRIPT -->
-    <script type="module" src="student-dashboard.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+    </script>
+
+
+    <!-- ==========================================
+         STUDENT DASHBOARD JAVASCRIPT
+    =========================================== -->
+
+    <script
+        type="module"
+        src="student-dashboard.js">
+    </script>
 
 </body>
-
 </html>
