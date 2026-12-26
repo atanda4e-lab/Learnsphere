@@ -1,31 +1,34 @@
 /* =========================================
    LEARNSPHERE COURSE LEARNING SYSTEM
-   PREMIUM DARK NAVY & TEAL THEME
+   PREMIUM DARK + LIGHT BLUE THEME
 ========================================= */
 
 
 /* ROOT VARIABLES */
 
 :root {
-    --background: #071521;
-    --background-soft: #0B1D2B;
+    --background: #101820;
+    --background-soft: #17232E;
 
-    --surface: #102536;
-    --surface-light: #163448;
-    --surface-hover: #1B4054;
+    --surface: #1E2B36;
+    --surface-light: #293946;
+    --surface-hover: #344655;
 
-    --primary: #0D9488;
-    --primary-light: #2DD4BF;
-    --primary-soft: rgba(13, 148, 136, 0.14);
+    --primary: #38BDF8;
+    --primary-light: #7DD3FC;
+    --primary-dark: #0284C7;
+    --primary-soft: rgba(56, 189, 248, 0.12);
 
     --success: #22C55E;
-    --danger: #F87171;
+    --danger: #EF4444;
     --warning: #FBBF24;
+    --grey: #64748B;
 
-    --text: #F1F5F9;
-    --text-soft: #94A3B8;
+    --text: #F8FAFC;
+    --text-soft: #CBD5E1;
+    --muted: #94A3B8;
 
-    --border: #244155;
+    --border: #394956;
 }
 
 
@@ -70,7 +73,7 @@ body {
 .logo {
     font-size: 25px;
     font-weight: bold;
-    color: var(--primary-light);
+    color: var(--primary);
 }
 
 .logo span {
@@ -79,7 +82,7 @@ body {
 
 .back-link {
     text-decoration: none;
-    color: var(--primary-light);
+    color: var(--primary);
     font-weight: bold;
     transition: 0.3s;
 }
@@ -98,9 +101,9 @@ body {
 .course-banner {
     background: linear-gradient(
         120deg,
-        #0B3445,
-        #0D5B5A,
-        #102536
+        #172B3A,
+        #16445C,
+        #1E2B36
     );
 
     color: var(--text);
@@ -116,13 +119,13 @@ body {
 .course-label {
     display: inline-block;
 
-    background-color: rgba(45, 212, 191, 0.12);
+    background-color: var(--primary-soft);
     color: var(--primary-light);
 
     padding: 8px 14px;
     border-radius: 20px;
 
-    border: 1px solid rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.2);
 
     font-size: 12px;
     letter-spacing: 1px;
@@ -138,7 +141,7 @@ body {
 .course-banner p {
     max-width: 650px;
     line-height: 1.7;
-    color: #C4D8E2;
+    color: var(--text-soft);
 }
 
 .course-information {
@@ -150,12 +153,12 @@ body {
 
 .course-information span {
     font-size: 14px;
-    color: #D5E7ED;
+    color: var(--text-soft);
 }
 
 .course-information i {
     margin-right: 7px;
-    color: var(--primary-light);
+    color: var(--primary);
 }
 
 
@@ -232,7 +235,7 @@ body {
 
     background: linear-gradient(
         90deg,
-        var(--primary),
+        var(--primary-dark),
         var(--primary-light)
     );
 
@@ -278,7 +281,7 @@ body {
 
 .lesson-item.active {
     background-color: var(--primary-soft);
-    border-color: var(--primary-light);
+    border-color: var(--primary);
     color: var(--primary-light);
 }
 
@@ -308,7 +311,7 @@ body {
     padding: 13px;
 
     background-color: var(--primary);
-    color: #FFFFFF;
+    color: #101820;
 
     border: none;
     border-radius: 8px;
@@ -327,7 +330,7 @@ body {
 
 .quiz-navigation-btn:hover {
     background-color: var(--primary-light);
-    color: var(--background);
+    color: #101820;
 }
 
 
@@ -355,7 +358,7 @@ body {
 
 .welcome-message i {
     font-size: 55px;
-    color: var(--primary-light);
+    color: var(--primary);
     margin-bottom: 20px;
 }
 
@@ -382,7 +385,7 @@ body {
 
 .lesson-heading span,
 .quiz-heading span {
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-size: 12px;
     font-weight: bold;
@@ -407,7 +410,7 @@ body {
     font-size: 16px;
     line-height: 1.9;
 
-    color: #CBD5E1;
+    color: var(--text-soft);
 
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -438,7 +441,7 @@ body {
 }
 
 .video-area i {
-    color: var(--primary-light);
+    color: var(--primary);
 }
 
 .pdf-area i {
@@ -450,7 +453,7 @@ body {
     display: inline-block;
 
     text-decoration: none;
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-weight: bold;
     margin-top: 5px;
@@ -498,12 +501,12 @@ body {
 
 #completeLessonBtn {
     background-color: var(--success);
-    color: #071521;
+    color: #101820;
 }
 
 #nextLessonBtn {
     background-color: var(--primary);
-    color: #FFFFFF;
+    color: #101820;
 }
 
 .lesson-navigation button:hover {
@@ -575,12 +578,12 @@ body {
 
 .quiz-option input {
     cursor: pointer;
-    accent-color: var(--primary-light);
+    accent-color: var(--primary);
 }
 
 .quiz-option:has(input:checked) {
-    border-color: var(--primary-light);
-    background-color: rgba(13, 148, 136, 0.18);
+    border-color: var(--primary);
+    background-color: rgba(56, 189, 248, 0.15);
 }
 
 
@@ -588,7 +591,7 @@ body {
 
 #submitQuizBtn {
     background-color: var(--primary);
-    color: #FFFFFF;
+    color: #101820;
 
     border: none;
 
@@ -605,7 +608,7 @@ body {
 
 #submitQuizBtn:hover {
     background-color: var(--primary-light);
-    color: var(--background);
+    color: #101820;
 }
 
 
@@ -682,7 +685,7 @@ body {
 }
 
 .reviews-label {
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-size: 12px;
     font-weight: bold;
@@ -773,7 +776,7 @@ body {
     border: none;
     background: none;
 
-    color: #526477;
+    color: #64748B;
 
     font-size: 35px;
     cursor: pointer;
@@ -827,12 +830,12 @@ body {
 }
 
 .review-form-card textarea::placeholder {
-    color: #71869A;
+    color: var(--muted);
 }
 
 .review-form-card textarea:focus {
-    border-color: var(--primary-light);
-    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.08);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
 }
 
 
@@ -854,7 +857,7 @@ body {
 
 #submitReviewBtn {
     background-color: var(--primary);
-    color: #FFFFFF;
+    color: #101820;
 
     border: none;
 
@@ -869,7 +872,7 @@ body {
 
 #submitReviewBtn:hover {
     background-color: var(--primary-light);
-    color: var(--background);
+    color: #101820;
 }
 
 
@@ -920,7 +923,7 @@ body {
 }
 
 .review-card:hover {
-    border-color: #356176;
+    border-color: var(--primary-dark);
 }
 
 .review-card-header {
@@ -947,9 +950,9 @@ body {
     justify-content: center;
 
     background-color: var(--primary-soft);
-    color: var(--primary-light);
+    color: var(--primary);
 
-    border: 1px solid rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.2);
     border-radius: 50%;
 
     font-weight: bold;
@@ -965,7 +968,7 @@ body {
 }
 
 .review-date {
-    color: var(--text-soft);
+    color: var(--muted);
     font-size: 12px;
 }
 
@@ -977,7 +980,7 @@ body {
 }
 
 .review-card-text {
-    color: #CBD5E1;
+    color: var(--text-soft);
 
     font-size: 14px;
     line-height: 1.8;
@@ -994,9 +997,9 @@ body {
     padding: 8px 13px;
 
     background-color: var(--primary-soft);
-    color: var(--primary-light);
+    color: var(--primary);
 
-    border: 1px solid rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.2);
     border-radius: 6px;
 
     cursor: pointer;
@@ -1009,7 +1012,7 @@ body {
 
 .edit-review-btn:hover {
     background-color: var(--primary);
-    color: #FFFFFF;
+    color: #101820;
 }
 
 

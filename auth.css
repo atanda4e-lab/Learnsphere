@@ -1,39 +1,46 @@
-/* ==========================================
+/* ============================================================
    LEARNSPHERE AUTHENTICATION
-   PREMIUM DARK NAVY + TEAL THEME
-========================================== */
+   PREMIUM FULL BACKGROUND + GLASSMORPHISM DESIGN
+============================================================ */
 
 
-/* ==========================================
-   ROOT VARIABLES
-========================================== */
+/* ============================================================
+   1. ROOT VARIABLES
+============================================================ */
 
 :root {
-    --primary: #0D9488;
-    --primary-dark: #0F766E;
-    --primary-light: #2DD4BF;
+    --primary: #38BDF8;
+    --primary-dark: #0284C7;
+    --primary-light: #7DD3FC;
 
-    --secondary: #2DD4BF;
+    --secondary: #22C55E;
+    --danger: #EF4444;
+    --warning: #FBBF24;
 
-    --dark: #F1F5F9;
-    --text: #CBD5E1;
+    --background: #101820;
+    --background-soft: #17232E;
+
+    --surface: #1E2B36;
+    --surface-light: #293946;
+    --surface-hover: #344655;
+
+    --white: #FFFFFF;
+
+    --text: #F8FAFC;
+    --text-soft: #CBD5E1;
     --muted: #94A3B8;
 
-    --light: #071521;
-    --white: #102536;
-
-    --border: #244155;
-
-    --success: #22C55E;
-    --danger: #F87171;
+    --border: #394956;
 
     --radius: 12px;
+
+    --transition: all 0.25s ease;
 }
 
 
-/* ==========================================
-   GLOBAL RESET
-========================================== */
+/* ============================================================
+   2. GLOBAL RESET
+============================================================ */
 
 * {
     margin: 0;
@@ -50,8 +57,9 @@ body {
 
     font-family: 'DM Sans', sans-serif;
 
-    background: var(--light);
-    color: var(--dark);
+    background: var(--background);
+
+    color: var(--text);
 
     -webkit-font-smoothing: antialiased;
 }
@@ -63,64 +71,110 @@ select {
 }
 
 button {
-    -webkit-tap-highlight-color: transparent;
     color: inherit;
+    -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-    background: rgba(45, 212, 191, 0.3);
+    background: rgba(56, 189, 248, 0.35);
     color: #FFFFFF;
 }
 
 
-/* ==========================================
-   MAIN CONTAINER
-========================================== */
+/* ============================================================
+   3. MAIN AUTHENTICATION CONTAINER
+============================================================ */
 
 .auth-container {
     min-height: 100vh;
+
+    width: 100%;
 
     display: grid;
 
     grid-template-columns: 0.95fr 1.05fr;
 
-    background: var(--light);
+    position: relative;
+
+    isolation: isolate;
+
+    background-image:
+        linear-gradient(
+            135deg,
+            rgba(8, 18, 28, 0.82),
+            rgba(10, 25, 38, 0.76),
+            rgba(8, 18, 28, 0.88)
+        ),
+        url("images/auth-background.png");
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    background-attachment: fixed;
 }
 
 
-/* ==========================================
-   LEFT SIDE
-========================================== */
+/* ============================================================
+   4. BACKGROUND EFFECTS
+============================================================ */
+
+.auth-container::before {
+    content: "";
+
+    position: fixed;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    z-index: -1;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(56, 189, 248, 0.13),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 80%,
+            rgba(34, 197, 94, 0.09),
+            transparent 35%
+        );
+}
+
+
+/* ============================================================
+   5. LEFT SIDE
+============================================================ */
 
 .auth-left {
     position: relative;
+
     overflow: hidden;
 
     padding: 45px 9%;
 
     display: flex;
+
     flex-direction: column;
+
     justify-content: space-between;
 
-    color: #F1F5F9;
+    color: var(--white);
 
     background:
-        radial-gradient(
-            circle at 90% 15%,
-            rgba(45, 212, 191, 0.18),
-            transparent 32%
-        ),
-        radial-gradient(
-            circle at 10% 90%,
-            rgba(13, 148, 136, 0.16),
-            transparent 35%
-        ),
         linear-gradient(
-            145deg,
-            #071521,
-            #0B1D2B 55%,
-            #123B4A
+            135deg,
+            rgba(10, 24, 36, 0.50),
+            rgba(16, 32, 44, 0.38)
         );
+
+    backdrop-filter: blur(3px);
+
+    -webkit-backdrop-filter: blur(3px);
 }
 
 .auth-left::before,
@@ -129,7 +183,7 @@ button {
 
     position: absolute;
 
-    border: 1px solid rgba(45, 212, 191, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.18);
 
     border-radius: 50%;
 
@@ -153,69 +207,76 @@ button {
 }
 
 
-/* ==========================================
-   LOGO
-========================================== */
+/* ============================================================
+   6. LOGO
+============================================================ */
 
 .logo,
 .mobile-logo {
     display: inline-flex;
+
     align-items: center;
 
     gap: 11px;
 
-    color: #F1F5F9;
+    color: var(--white);
 
     text-decoration: none;
 
     font-family: 'Manrope', sans-serif;
 
     font-size: 25px;
+
     font-weight: 800;
 
     position: relative;
+
     z-index: 2;
 }
 
 .logo i,
 .mobile-logo i {
     font-size: 30px;
+
+    color: var(--primary);
 }
 
 .logo span,
 .mobile-logo span {
-    color: #2DD4BF;
+    color: var(--primary);
 }
 
 
-/* ==========================================
-   LEFT CONTENT
-========================================== */
+/* ============================================================
+   7. LEFT CONTENT
+============================================================ */
 
 .auth-left-content {
     max-width: 500px;
 
     position: relative;
+
     z-index: 2;
 }
 
 .auth-label {
     display: inline-block;
 
-    padding: 8px 13px;
+    padding: 9px 14px;
 
-    background: rgba(13, 148, 136, 0.16);
+    background: rgba(56, 189, 248, 0.13);
 
-    border: 1px solid rgba(45, 212, 191, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.30);
 
     border-radius: 30px;
 
     font-size: 11px;
+
     font-weight: 800;
 
     letter-spacing: 1.8px;
 
-    color: #5EEAD4;
+    color: var(--primary-light);
 
     margin-bottom: 25px;
 }
@@ -229,7 +290,7 @@ button {
 
     font-weight: 800;
 
-    color: #F1F5F9;
+    color: var(--white);
 
     margin-bottom: 22px;
 }
@@ -237,22 +298,23 @@ button {
 .auth-left-content h1 span {
     display: block;
 
-    color: #2DD4BF;
+    color: var(--primary);
 }
 
 .auth-left-content p {
-    color: #B8CBD8;
+    color: #D1DCE6;
 
     font-size: 15px;
+
     line-height: 1.9;
 
     max-width: 430px;
 }
 
 
-/* ==========================================
-   BENEFITS
-========================================== */
+/* ============================================================
+   8. BENEFITS
+============================================================ */
 
 .auth-benefits {
     display: grid;
@@ -264,13 +326,15 @@ button {
 
 .auth-benefits div {
     display: flex;
+
     align-items: center;
 
     gap: 14px;
 
-    color: #E2E8F0;
+    color: #F1F5F9;
 
     font-size: 14px;
+
     font-weight: 500;
 }
 
@@ -280,38 +344,40 @@ button {
 
     flex-shrink: 0;
 
-    background: rgba(13, 148, 136, 0.17);
+    background: rgba(56, 189, 248, 0.14);
 
-    border: 1px solid rgba(45, 212, 191, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.22);
 
     display: grid;
+
     place-items: center;
 
     border-radius: 13px;
 
-    color: #2DD4BF;
+    color: var(--primary);
 
     font-size: 17px;
 }
 
 
-/* ==========================================
-   COPYRIGHT
-========================================== */
+/* ============================================================
+   9. COPYRIGHT
+============================================================ */
 
 .auth-copyright {
     font-size: 12px;
 
-    color: #94A3B8;
+    color: #CBD5E1;
 
     position: relative;
+
     z-index: 2;
 }
 
 
-/* ==========================================
-   RIGHT SIDE
-========================================== */
+/* ============================================================
+   10. RIGHT SIDE
+============================================================ */
 
 .auth-right {
     min-height: 100vh;
@@ -319,41 +385,68 @@ button {
     padding: 45px 30px;
 
     display: flex;
+
     justify-content: center;
+
     align-items: center;
 
     overflow-y: auto;
 
-    background: #071521;
+    background: rgba(10, 22, 33, 0.55);
+
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+
+    backdrop-filter: blur(12px);
+
+    -webkit-backdrop-filter: blur(12px);
 }
+
+
+/* ============================================================
+   11. AUTH BOX
+============================================================ */
 
 .auth-box {
     width: 100%;
 
     max-width: 470px;
 
-    padding: 15px 0 30px;
+    padding: 28px;
+
+    background: rgba(30, 43, 54, 0.82);
+
+    border: 1px solid rgba(203, 213, 225, 0.14);
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    backdrop-filter: blur(18px);
+
+    -webkit-backdrop-filter: blur(18px);
 }
 
 
-/* ==========================================
-   MOBILE LOGO
-========================================== */
+/* ============================================================
+   12. MOBILE LOGO
+============================================================ */
 
 .mobile-logo {
     display: none;
 
-    color: #F1F5F9;
+    color: var(--white);
 }
 
 .mobile-logo span {
-    color: #2DD4BF;
+    color: var(--primary);
 }
 
 
-/* ==========================================
-   AUTH HEADING
-========================================== */
+/* ============================================================
+   13. AUTH HEADING
+============================================================ */
 
 .auth-heading {
     text-align: center;
@@ -364,9 +457,10 @@ button {
 .section-label {
     display: inline-block;
 
-    color: #2DD4BF;
+    color: var(--primary);
 
     font-size: 11px;
+
     font-weight: 800;
 
     letter-spacing: 2px;
@@ -378,24 +472,26 @@ button {
     font-family: 'Manrope', sans-serif;
 
     font-size: 32px;
+
     font-weight: 800;
 
-    color: #F1F5F9;
+    color: var(--white);
 
     margin: 10px 0;
 }
 
 .auth-heading p {
-    color: #94A3B8;
+    color: var(--text-soft);
 
     font-size: 14px;
+
     line-height: 1.7;
 }
 
 
-/* ==========================================
-   ACCOUNT SELECTOR
-========================================== */
+/* ============================================================
+   14. ACCOUNT SELECTOR
+============================================================ */
 
 .account-selector {
     display: grid;
@@ -404,11 +500,11 @@ button {
 
     gap: 9px;
 
-    background: #0B1D2B;
+    background: rgba(16, 24, 32, 0.75);
 
     padding: 7px;
 
-    border: 1px solid #244155;
+    border: 1px solid var(--border);
 
     border-radius: 15px;
 
@@ -425,21 +521,24 @@ button {
     border-radius: 11px;
 
     display: flex;
+
     flex-direction: column;
+
     align-items: center;
 
     gap: 8px;
 
     cursor: pointer;
 
-    color: #94A3B8;
+    color: var(--muted);
 
     font-family: inherit;
 
     font-size: 12px;
+
     font-weight: 700;
 
-    transition: all 0.25s ease;
+    transition: var(--transition);
 }
 
 .account-option i {
@@ -447,33 +546,33 @@ button {
 }
 
 .account-option:hover {
-    color: #2DD4BF;
+    color: var(--primary);
 
-    background: rgba(13, 148, 136, 0.12);
+    background: rgba(56, 189, 248, 0.10);
 }
 
 .account-option.active {
-    background: #163448;
+    background: rgba(56, 189, 248, 0.15);
 
-    color: #2DD4BF;
+    color: var(--primary);
 
-    border-color: #0D9488;
+    border-color: var(--primary);
 
     box-shadow:
-        0 4px 15px rgba(0, 0, 0, 0.2);
+        0 4px 15px rgba(0, 0, 0, 0.18);
 }
 
 
-/* ==========================================
-   AUTH TABS
-========================================== */
+/* ============================================================
+   15. AUTH TABS
+============================================================ */
 
 .auth-tabs {
     display: flex;
 
     gap: 28px;
 
-    border-bottom: 1px solid #244155;
+    border-bottom: 1px solid var(--border);
 
     margin-bottom: 27px;
 }
@@ -488,23 +587,24 @@ button {
     font-family: inherit;
 
     font-size: 14px;
+
     font-weight: 700;
 
-    color: #94A3B8;
+    color: var(--muted);
 
     cursor: pointer;
 
     position: relative;
 
-    transition: color 0.25s ease;
+    transition: var(--transition);
 }
 
 .auth-tab:hover {
-    color: #2DD4BF;
+    color: var(--primary);
 }
 
 .auth-tab.active {
-    color: #2DD4BF;
+    color: var(--primary);
 }
 
 .auth-tab.active::after {
@@ -513,20 +613,22 @@ button {
     position: absolute;
 
     height: 3px;
+
     width: 100%;
 
-    background: #0D9488;
+    background: var(--primary);
 
     bottom: -1px;
+
     left: 0;
 
     border-radius: 5px;
 }
 
 
-/* ==========================================
-   FORM
-========================================== */
+/* ============================================================
+   16. FORM
+============================================================ */
 
 form {
     width: 100%;
@@ -540,29 +642,31 @@ form {
     display: block;
 
     font-size: 13px;
+
     font-weight: 700;
 
-    color: #E2E8F0;
+    color: var(--text);
 
     margin-bottom: 9px;
 }
 
 
-/* ==========================================
-   INPUT BOX
-========================================== */
+/* ============================================================
+   17. INPUT BOX
+============================================================ */
 
 .input-box {
     width: 100%;
 
     display: flex;
+
     align-items: center;
 
     gap: 12px;
 
-    border: 1px solid #244155;
+    border: 1px solid var(--border);
 
-    background: #102536;
+    background: rgba(16, 24, 32, 0.78);
 
     border-radius: var(--radius);
 
@@ -570,32 +674,32 @@ form {
 
     min-height: 54px;
 
-    transition: all 0.25s ease;
+    transition: var(--transition);
 }
 
 .input-box:hover {
-    border-color: #376078;
+    border-color: #64748B;
 }
 
 .input-box:focus-within {
-    border-color: #0D9488;
+    border-color: var(--primary);
 
     box-shadow:
-        0 0 0 4px rgba(13, 148, 136, 0.14);
+        0 0 0 4px rgba(56, 189, 248, 0.13);
 }
 
 .input-box i {
-    color: #647C8D;
+    color: var(--muted);
 
     font-size: 16px;
 
     flex-shrink: 0;
 
-    transition: color 0.25s ease;
+    transition: var(--transition);
 }
 
 .input-box:focus-within i {
-    color: #2DD4BF;
+    color: var(--primary);
 }
 
 .input-box input,
@@ -603,6 +707,7 @@ form {
     width: 100%;
 
     border: none;
+
     outline: none;
 
     background: transparent;
@@ -611,13 +716,13 @@ form {
 
     font-size: 14px;
 
-    color: #F1F5F9;
+    color: var(--white);
 
     min-width: 0;
 }
 
 .input-box input::placeholder {
-    color: #71869A;
+    color: var(--muted);
 }
 
 .input-box select {
@@ -625,24 +730,26 @@ form {
 }
 
 .input-box select:invalid {
-    color: #71869A;
+    color: var(--muted);
 }
 
 .input-box select option {
-    background: #102536;
-    color: #F1F5F9;
+    background: var(--surface);
+
+    color: var(--white);
 }
 
 .input-box input:disabled,
 .input-box select:disabled {
     cursor: not-allowed;
+
     opacity: 0.6;
 }
 
 
-/* ==========================================
-   ADMIN / INSTRUCTOR HEADING
-========================================== */
+/* ============================================================
+   18. ADMIN / INSTRUCTOR HEADING
+============================================================ */
 
 .admin-heading {
     text-align: center;
@@ -657,15 +764,16 @@ form {
     margin: 0 auto 16px;
 
     display: grid;
+
     place-items: center;
 
-    background: rgba(13, 148, 136, 0.15);
+    background: rgba(56, 189, 248, 0.13);
 
-    border: 1px solid rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.25);
 
     border-radius: 20px;
 
-    color: #2DD4BF;
+    color: var(--primary);
 
     font-size: 26px;
 }
@@ -674,24 +782,26 @@ form {
     font-family: 'Manrope', sans-serif;
 
     font-size: 23px;
+
     font-weight: 800;
 
-    color: #F1F5F9;
+    color: var(--white);
 
     margin-bottom: 8px;
 }
 
 .admin-heading p {
-    color: #94A3B8;
+    color: var(--text-soft);
 
     font-size: 13px;
+
     line-height: 1.7;
 }
 
 
-/* ==========================================
-   FORM MESSAGE
-========================================== */
+/* ============================================================
+   19. FORM MESSAGES
+============================================================ */
 
 .form-message {
     font-size: 13px;
@@ -710,25 +820,25 @@ form {
 }
 
 .form-message.success {
-    color: #4ADE80;
+    color: #86EFAC;
 
     background: rgba(34, 197, 94, 0.12);
 
-    border: 1px solid rgba(34, 197, 94, 0.2);
+    border: 1px solid rgba(34, 197, 94, 0.25);
 }
 
 .form-message.error {
     color: #FCA5A5;
 
-    background: rgba(248, 113, 113, 0.12);
+    background: rgba(239, 68, 68, 0.12);
 
-    border: 1px solid rgba(248, 113, 113, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.25);
 }
 
 
-/* ==========================================
-   SUBMIT BUTTON
-========================================== */
+/* ============================================================
+   20. SUBMIT BUTTON
+============================================================ */
 
 .auth-submit {
     width: 100%;
@@ -737,11 +847,11 @@ form {
 
     background: linear-gradient(
         135deg,
-        #0D9488,
-        #0F766E
+        #38BDF8,
+        #0284C7
     );
 
-    color: #FFFFFF;
+    color: #071521;
 
     padding: 17px;
 
@@ -750,30 +860,33 @@ form {
     font-family: inherit;
 
     font-size: 14px;
+
     font-weight: 800;
 
     display: flex;
+
     align-items: center;
+
     justify-content: center;
 
     gap: 12px;
 
     cursor: pointer;
 
-    transition: all 0.25s ease;
+    transition: var(--transition);
 }
 
 .auth-submit:hover {
     background: linear-gradient(
         135deg,
-        #0F766E,
-        #115E59
+        #7DD3FC,
+        #38BDF8
     );
 
     transform: translateY(-2px);
 
     box-shadow:
-        0 9px 22px rgba(13, 148, 136, 0.22);
+        0 9px 22px rgba(56, 189, 248, 0.22);
 }
 
 .auth-submit:active {
@@ -795,9 +908,9 @@ form {
 }
 
 
-/* ==========================================
-   BACK HOME
-========================================== */
+/* ============================================================
+   21. BACK HOME
+============================================================ */
 
 .back-home {
     text-align: center;
@@ -807,6 +920,7 @@ form {
 
 .back-home a {
     display: inline-flex;
+
     align-items: center;
 
     gap: 9px;
@@ -814,30 +928,45 @@ form {
     text-decoration: none;
 
     font-size: 13px;
+
     font-weight: 700;
 
-    color: #94A3B8;
+    color: var(--muted);
 
-    transition: 0.25s ease;
+    transition: var(--transition);
 }
 
 .back-home a:hover {
-    color: #2DD4BF;
+    color: var(--primary);
 }
 
 
-/* ==========================================
-   HIDDEN ELEMENTS
-========================================== */
+/* ============================================================
+   22. FOCUS ACCESSIBILITY
+============================================================ */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--primary);
+
+    outline-offset: 3px;
+}
+
+
+/* ============================================================
+   23. HIDDEN ELEMENTS
+============================================================ */
 
 [hidden] {
     display: none !important;
 }
 
 
-/* ==========================================
-   RESPONSIVE TABLET
-========================================== */
+/* ============================================================
+   24. RESPONSIVE TABLET
+============================================================ */
 
 @media (max-width: 1000px) {
 
@@ -857,17 +986,25 @@ form {
         padding: 35px 22px;
     }
 
+    .auth-box {
+        padding: 24px;
+    }
+
 }
 
 
-/* ==========================================
-   RESPONSIVE MOBILE
-========================================== */
+/* ============================================================
+   25. RESPONSIVE MOBILE
+============================================================ */
 
 @media (max-width: 750px) {
 
     .auth-container {
         display: block;
+
+        background-attachment: scroll;
+
+        background-position: center;
     }
 
     .auth-left {
@@ -880,12 +1017,24 @@ form {
         padding: 28px 20px;
 
         align-items: flex-start;
+
+        background: rgba(10, 22, 33, 0.64);
+
+        border: none;
+
+        backdrop-filter: blur(10px);
+
+        -webkit-backdrop-filter: blur(10px);
     }
 
     .auth-box {
         max-width: 500px;
 
-        padding-top: 10px;
+        margin: 0 auto;
+
+        padding: 24px 20px;
+
+        background: rgba(30, 43, 54, 0.88);
     }
 
     .mobile-logo {
@@ -923,14 +1072,18 @@ form {
 }
 
 
-/* ==========================================
-   SMALL MOBILE
-========================================== */
+/* ============================================================
+   26. SMALL MOBILE
+============================================================ */
 
 @media (max-width: 380px) {
 
     .auth-right {
         padding: 22px 14px;
+    }
+
+    .auth-box {
+        padding: 20px 15px;
     }
 
     .account-option {
@@ -964,9 +1117,56 @@ form {
 }
 
 
-/* ==========================================
-   ACCESSIBILITY
-========================================== */
+/* ============================================================
+   27. SHORT SCREEN SUPPORT
+============================================================ */
+
+@media (max-height: 700px) and (min-width: 751px) {
+
+    .auth-right {
+        align-items: flex-start;
+    }
+
+    .auth-box {
+        margin: auto 0;
+    }
+
+}
+
+
+/* ============================================================
+   28. INPUT TEXT AND AUTOFILL FIXES
+============================================================ */
+
+.input-box input {
+    color: var(--white) !important;
+
+    background: transparent !important;
+
+    caret-color: var(--primary);
+}
+
+.input-box input::placeholder {
+    color: var(--muted) !important;
+
+    opacity: 1;
+}
+
+.input-box input:-webkit-autofill,
+.input-box input:-webkit-autofill:hover,
+.input-box input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--white) !important;
+
+    -webkit-box-shadow:
+        0 0 0 1000px #17232E inset !important;
+
+    transition: background-color 9999s ease-in-out 0s;
+}
+
+
+/* ============================================================
+   29. REDUCED MOTION
+============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -980,26 +1180,4 @@ form {
         animation-duration: 0.01ms !important;
     }
 
-}
-/* FIX: USERNAME AND PASSWORD INPUT TEXT */
-
-.input-box input {
-    color: #F1F5F9 !important;
-    background: transparent !important;
-    caret-color: #2DD4BF;
-}
-
-.input-box input::placeholder {
-    color: #94A3B8 !important;
-    opacity: 1;
-}
-
-/* FIX: CHROME AUTOFILL WHITE BACKGROUND */
-
-.input-box input:-webkit-autofill,
-.input-box input:-webkit-autofill:hover,
-.input-box input:-webkit-autofill:focus {
-    -webkit-text-fill-color: #F1F5F9 !important;
-    -webkit-box-shadow: 0 0 0 1000px #102536 inset !important;
-    transition: background-color 9999s ease-in-out 0s;
 }

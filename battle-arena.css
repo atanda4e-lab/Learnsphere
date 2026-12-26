@@ -1,27 +1,44 @@
-/* =========================================
+/* ============================================================
    LEARNSPHERE BATTLE ARENA
-   PREMIUM DARK NAVY + TEAL THEME
-========================================= */
+   PREMIUM DARK + LIGHT BLUE DESIGN
+============================================================ */
+
+
+/* ============================================================
+   1. ROOT VARIABLES
+============================================================ */
 
 :root {
-    --background: #071521;
-    --surface: #102536;
-    --surface-light: #163448;
-    --surface-hover: #1B4055;
+    --background: #101820;
+    --background-soft: #17232E;
 
-    --primary: #0D9488;
-    --primary-hover: #0F766E;
-    --accent: #2DD4BF;
+    --surface: #1E2B36;
+    --surface-light: #293946;
+    --surface-hover: #344655;
+
+    --primary: #38BDF8;
+    --primary-hover: #0284C7;
+    --accent: #7DD3FC;
 
     --success: #22C55E;
-    --danger: #F87171;
+    --danger: #EF4444;
     --warning: #FBBF24;
 
-    --text: #F1F5F9;
+    --text: #F8FAFC;
+    --text-soft: #CBD5E1;
     --muted: #94A3B8;
 
-    --border: #244155;
+    --border: #394956;
+
+    --radius: 12px;
+
+    --transition: all 0.25s ease;
 }
+
+
+/* ============================================================
+   2. GLOBAL RESET
+============================================================ */
 
 * {
     margin: 0;
@@ -29,11 +46,19 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'DM Sans', Arial, sans-serif;
+
     background: var(--background);
+
     color: var(--text);
+
     min-height: 100vh;
+
     -webkit-font-smoothing: antialiased;
 }
 
@@ -45,7 +70,7 @@ input {
 button {
     cursor: pointer;
     border: none;
-    transition: 0.25s ease;
+    transition: var(--transition);
 }
 
 button:disabled {
@@ -53,52 +78,75 @@ button:disabled {
     cursor: not-allowed;
 }
 
+::selection {
+    background: rgba(56, 189, 248, 0.3);
+    color: #FFFFFF;
+}
+
+
+/* ============================================================
+   3. MAIN CONTAINER
+============================================================ */
+
 .arena-container {
     width: 100%;
     min-height: 100vh;
 }
 
-/* =========================================
-   HEADER
-========================================= */
+
+/* ============================================================
+   4. HEADER
+============================================================ */
 
 .arena-header {
     min-height: 75px;
+
     padding: 15px 5%;
 
-    background: #0B1D2B;
+    background: var(--background-soft);
 
     border-bottom: 1px solid var(--border);
 
     display: flex;
+
     align-items: center;
+
     justify-content: space-between;
+
     gap: 20px;
 
-    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .brand h1 {
     font-size: 25px;
+
     font-weight: 800;
-    color: var(--accent);
+
+    color: var(--primary);
 }
 
 .brand span {
     color: var(--muted);
+
     font-size: 13px;
 }
 
 .header-actions {
     display: flex;
+
     align-items: center;
+
     gap: 15px;
+
     flex-wrap: wrap;
 }
 
 #studentName {
-    color: var(--muted);
+    color: var(--text-soft);
+
     font-size: 14px;
+
     font-weight: 600;
 }
 
@@ -118,28 +166,37 @@ button:disabled {
 
 #backDashboardBtn:hover {
     background: var(--primary);
+
     border-color: var(--primary);
-    color: white;
+
+    color: #101820;
 }
 
-/* =========================================
-   MAIN
-========================================= */
+
+/* ============================================================
+   5. MAIN
+============================================================ */
 
 .arena-main {
     width: 90%;
+
     max-width: 1250px;
+
     margin: 35px auto;
 }
 
-/* =========================================
-   WELCOME SECTION
-========================================= */
+
+/* ============================================================
+   6. WELCOME SECTION
+============================================================ */
 
 .welcome-section {
     display: flex;
+
     justify-content: space-between;
+
     align-items: center;
+
     gap: 25px;
 
     padding: 32px;
@@ -147,17 +204,17 @@ button:disabled {
     background:
         radial-gradient(
             circle at 90% 10%,
-            rgba(45, 212, 191, 0.15),
+            rgba(56, 189, 248, 0.17),
             transparent 35%
         ),
         linear-gradient(
             120deg,
-            #102B40,
-            #123B50 65%,
-            #115E59
+            #172B3A,
+            #193A4D 65%,
+            #16465B
         );
 
-    border: 1px solid #245568;
+    border: 1px solid #31566A;
 
     border-radius: 16px;
 
@@ -165,9 +222,10 @@ button:disabled {
 }
 
 .eyebrow {
-    color: var(--accent);
+    color: var(--primary);
 
     font-size: 12px;
+
     font-weight: 800;
 
     letter-spacing: 2px;
@@ -177,13 +235,17 @@ button:disabled {
 
 .welcome-section h2 {
     font-size: 28px;
+
     font-weight: 800;
+
     margin-bottom: 10px;
 }
 
 .welcome-section p {
-    color: #C1D5DF;
+    color: var(--text-soft);
+
     line-height: 1.7;
+
     font-size: 14px;
 }
 
@@ -194,33 +256,41 @@ button:disabled {
 
     padding: 19px;
 
-    background: rgba(255,255,255,0.08);
+    background: rgba(255, 255, 255, 0.08);
 
-    border: 1px solid rgba(255,255,255,0.12);
+    border: 1px solid rgba(255, 255, 255, 0.12);
 
     border-radius: 12px;
 }
 
 .student-level span {
-    color: #99F6E4;
+    color: var(--primary-light);
+
     font-size: 11px;
+
     font-weight: 700;
 }
 
 .student-level h2 {
     font-size: 35px;
+
     margin-top: 8px;
-    color: var(--accent);
+
+    color: var(--primary);
 }
 
-/* =========================================
-   STATISTICS
-========================================= */
+
+/* ============================================================
+   7. STATISTICS
+============================================================ */
 
 .stats-grid {
     display: grid;
+
     grid-template-columns: repeat(4, 1fr);
+
     gap: 18px;
+
     margin-bottom: 25px;
 }
 
@@ -233,31 +303,39 @@ button:disabled {
 
     border-radius: 13px;
 
-    transition: 0.25s ease;
+    transition: var(--transition);
 }
 
 .stat-card:hover {
     transform: translateY(-3px);
+
     border-color: var(--primary);
+
     background: var(--surface-light);
 }
 
 .stat-card span {
     color: var(--muted);
+
     font-size: 13px;
+
     font-weight: 600;
 }
 
 .stat-card h2 {
     font-size: 30px;
+
     margin-top: 12px;
-    color: var(--accent);
+
+    color: var(--primary);
+
     font-weight: 800;
 }
 
-/* =========================================
-   GENERAL CARDS
-========================================= */
+
+/* ============================================================
+   8. GENERAL CARDS
+============================================================ */
 
 .arena-card {
     padding: 26px;
@@ -277,26 +355,32 @@ button:disabled {
 
 .section-heading h2 {
     font-size: 21px;
+
     font-weight: 800;
+
     color: var(--text);
+
     margin-bottom: 8px;
 }
 
 .section-heading p {
     font-size: 13px;
+
     color: var(--muted);
+
     line-height: 1.7;
 }
 
-/* =========================================
-   BUTTONS
-========================================= */
+
+/* ============================================================
+   9. BUTTONS
+============================================================ */
 
 .primary-btn,
 .danger-btn {
     padding: 13px 20px;
 
-    color: white;
+    color: #FFFFFF;
 
     border-radius: 9px;
 
@@ -307,44 +391,55 @@ button:disabled {
 
 .primary-btn {
     background: var(--primary);
+
+    color: #101820;
 }
 
 .primary-btn:hover {
-    background: var(--primary-hover);
+    background: var(--primary-light);
+
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(13,148,136,0.2);
+
+    box-shadow: 0 5px 15px rgba(56, 189, 248, 0.2);
 }
 
 .danger-btn {
-    background: #DC2626;
+    background: var(--danger);
 }
 
 .danger-btn:hover {
-    background: #B91C1C;
+    background: #DC2626;
+
     transform: translateY(-2px);
 }
 
 .match-options {
     display: flex;
+
     gap: 12px;
+
     flex-wrap: wrap;
 }
 
-/* =========================================
-   MATCH STATUS
-========================================= */
+
+/* ============================================================
+   10. MATCH STATUS
+============================================================ */
 
 .match-status {
     display: flex;
+
     align-items: flex-start;
+
     gap: 15px;
 
     margin-top: 25px;
+
     padding: 19px;
 
-    background: #102F2D;
+    background: rgba(34, 197, 94, 0.09);
 
-    border: 1px solid #1D5B50;
+    border: 1px solid rgba(34, 197, 94, 0.25);
 
     border-radius: 11px;
 }
@@ -364,56 +459,70 @@ button:disabled {
 
 .match-status h3 {
     font-size: 15px;
-    color: #A7F3D0;
+
+    color: #86EFAC;
+
     margin-bottom: 7px;
 }
 
 .match-status p {
-    color: #B6C9C5;
+    color: var(--text-soft);
+
     font-size: 13px;
+
     line-height: 1.6;
 }
 
-/* OPPONENT */
+
+/* ============================================================
+   11. OPPONENT
+============================================================ */
 
 .opponent-box {
     margin-top: 20px;
+
     padding: 21px;
 
-    background: #102F2D;
+    background: rgba(34, 197, 94, 0.08);
 
-    border: 1px solid #1D5B50;
+    border: 1px solid rgba(34, 197, 94, 0.25);
 
     border-radius: 11px;
 }
 
 .opponent-box h3 {
-    color: #6EE7B7;
+    color: #86EFAC;
+
     margin-bottom: 10px;
 }
 
 .opponent-box p {
     margin-bottom: 18px;
-    color: #D1FAE5;
+
+    color: var(--text-soft);
+
     line-height: 1.6;
 }
 
-/* =========================================
-   CHALLENGE
-========================================= */
+
+/* ============================================================
+   12. CHALLENGE
+============================================================ */
 
 .challenge-form {
     display: flex;
+
     gap: 12px;
 }
 
 .challenge-form input {
     flex: 1;
+
     min-width: 0;
 
     padding: 14px;
 
-    background: #091B29;
+    background: var(--background-soft);
 
     border: 1px solid var(--border);
 
@@ -423,62 +532,75 @@ button:disabled {
 
     outline: none;
 
-    transition: 0.25s ease;
+    transition: var(--transition);
 }
 
 .challenge-form input::placeholder {
-    color: #71879A;
+    color: var(--muted);
 }
 
 .challenge-form input:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(45,212,191,0.09);
+    border-color: var(--primary);
+
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
 }
 
 #challengeStatus {
     margin-top: 15px;
+
     font-size: 13px;
+
     color: var(--muted);
 }
 
-/* =========================================
-   COMPETITIONS
-========================================= */
+
+/* ============================================================
+   13. COMPETITIONS
+============================================================ */
 
 .competitions-grid {
     display: grid;
+
     grid-template-columns: repeat(2, 1fr);
+
     gap: 16px;
 }
 
 .competition-card {
     padding: 21px;
 
-    background: #0B1D2B;
+    background: var(--background-soft);
 
     border: 1px solid var(--border);
 
     border-radius: 11px;
 
-    transition: 0.25s ease;
+    transition: var(--transition);
 }
 
 .competition-card:hover {
     border-color: var(--primary);
+
     transform: translateY(-3px);
+
     background: var(--surface-light);
 }
 
 .competition-card h3 {
     font-size: 17px;
+
     color: var(--text);
+
     margin-bottom: 10px;
 }
 
 .competition-card p {
     color: var(--muted);
+
     font-size: 13px;
+
     margin-bottom: 17px;
+
     line-height: 1.7;
 }
 
@@ -486,15 +608,18 @@ button:disabled {
     width: 100%;
 }
 
-/* =========================================
-   HISTORY AND LEADERBOARD
-========================================= */
 
-.history-item,
-.leaderboard-item {
+/* ============================================================
+   14. HISTORY
+============================================================ */
+
+.history-item {
     display: flex;
+
     justify-content: space-between;
+
     align-items: center;
+
     gap: 15px;
 
     padding: 17px 0;
@@ -502,129 +627,105 @@ button:disabled {
     border-bottom: 1px solid var(--border);
 }
 
-.history-item:last-child,
-.leaderboard-item:last-child {
+.history-item:last-child {
     border-bottom: none;
 }
 
-.history-item p,
-.leaderboard-item p {
+.history-item p {
     color: var(--muted);
+
     font-size: 12px;
+
     margin-top: 5px;
 }
 
 .win-label {
-    color: #4ADE80;
+    color: var(--success);
+
     font-weight: 800;
 }
 
 .loss-label {
-    color: #F87171;
+    color: var(--danger);
+
     font-weight: 800;
 }
 
-/* =========================================
-   NOTIFICATION
-========================================= */
 
-.notification {
-    position: fixed;
-
-    bottom: 25px;
-    right: 25px;
-
-    max-width: 350px;
-
-    padding: 16px 20px;
-
-    background: #163448;
-
-    border: 1px solid #31576B;
-
-    color: white;
-
-    border-radius: 10px;
-
-    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
-
-    opacity: 0;
-    visibility: hidden;
-
-    transform: translateY(15px);
-
-    transition: 0.3s ease;
-
-    z-index: 1000;
-}
-
-.notification.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
-
-[hidden] {
-    display: none !important;
-}
-
-/* =========================================
-   PREMIUM BATTLE LEADERBOARD
-========================================= */
+/* ============================================================
+   15. LEADERBOARD
+============================================================ */
 
 #leaderboardContainer {
     display: flex;
+
     flex-direction: column;
+
     gap: 12px;
 }
 
 .leaderboard-item {
     display: flex;
+
     justify-content: space-between;
+
     align-items: center;
+
     gap: 15px;
 
     padding: 18px;
 
-    background: #0B1D2B;
+    background: var(--background-soft);
 
     border: 1px solid var(--border);
 
     border-radius: 12px;
 
-    transition: 0.25s ease;
+    transition: var(--transition);
 }
 
 .leaderboard-item:hover {
     transform: translateY(-3px);
+
     border-color: var(--primary);
+
     background: var(--surface-light);
 }
 
 .leaderboard-item strong {
     font-size: 14px;
+
     color: var(--text);
 }
 
 .leaderboard-item p {
     margin-top: 6px;
+
     color: var(--muted);
+
     font-size: 12px;
 }
 
 .leaderboard-item > strong:last-child {
-    color: var(--accent);
+    color: var(--primary);
+
     font-size: 15px;
+
     white-space: nowrap;
 }
 
 .leaderboard-item:first-child {
     border-color: #A98236;
-    background: linear-gradient(100deg, #382D17, #102536);
+
+    background: linear-gradient(
+        100deg,
+        rgba(251, 191, 36, 0.12),
+        var(--background-soft)
+    );
 }
 
 .leaderboard-item:first-child > strong:last-child {
-    color: #FACC15;
+    color: var(--warning);
 }
 
 .leaderboard-item:nth-child(2) {
@@ -635,9 +736,64 @@ button:disabled {
     border-color: #A16207;
 }
 
-/* =========================================
-   RESPONSIVE TABLET
-========================================= */
+
+/* ============================================================
+   16. NOTIFICATION
+============================================================ */
+
+.notification {
+    position: fixed;
+
+    bottom: 25px;
+
+    right: 25px;
+
+    max-width: 350px;
+
+    padding: 16px 20px;
+
+    background: var(--surface-light);
+
+    border: 1px solid var(--border);
+
+    color: var(--white);
+
+    border-radius: 10px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transform: translateY(15px);
+
+    transition: var(--transition);
+
+    z-index: 1000;
+}
+
+.notification.show {
+    opacity: 1;
+
+    visibility: visible;
+
+    transform: translateY(0);
+}
+
+
+/* ============================================================
+   17. HIDDEN ELEMENTS
+============================================================ */
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ============================================================
+   18. RESPONSIVE TABLET
+============================================================ */
 
 @media (max-width: 850px) {
 
@@ -651,31 +807,38 @@ button:disabled {
 
 }
 
-/* =========================================
-   RESPONSIVE MOBILE
-========================================= */
+
+/* ============================================================
+   19. RESPONSIVE MOBILE
+============================================================ */
 
 @media (max-width: 600px) {
 
     .arena-header {
         align-items: flex-start;
+
         flex-direction: column;
+
         padding: 18px 5%;
     }
 
     .header-actions {
         width: 100%;
+
         justify-content: space-between;
     }
 
     .arena-main {
         width: 92%;
+
         margin: 20px auto;
     }
 
     .welcome-section {
         flex-direction: column;
+
         align-items: flex-start;
+
         padding: 23px;
     }
 
@@ -689,6 +852,7 @@ button:disabled {
 
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
+
         gap: 10px;
     }
 
@@ -722,8 +886,11 @@ button:disabled {
 
     .notification {
         left: 15px;
+
         right: 15px;
+
         bottom: 15px;
+
         max-width: none;
     }
 
@@ -733,9 +900,10 @@ button:disabled {
 
 }
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+
+/* ============================================================
+   20. SMALL MOBILE
+============================================================ */
 
 @media (max-width: 380px) {
 
@@ -769,9 +937,17 @@ button:disabled {
 
 }
 
-/* =========================================
-   ACCESSIBILITY
-========================================= */
+
+/* ============================================================
+   21. ACCESSIBILITY
+============================================================ */
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--primary);
+
+    outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -779,7 +955,9 @@ button:disabled {
     *::before,
     *::after {
         transition-duration: 0.01ms !important;
+
         animation-duration: 0.01ms !important;
+
         scroll-behavior: auto !important;
     }
 

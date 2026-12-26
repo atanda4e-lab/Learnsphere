@@ -290,37 +290,57 @@ document.querySelectorAll(".sidebar-link").forEach(link => {
 ============================================================ */
 
 async function loadCourses() {
-    const [publishedSnapshot, alternativeSnapshot] =
-        await Promise.all([
-            getDocs(query(
-                collection(db, "courses"),
-                where("published", "==", true)
-            )),
-
-            getDocs(query(
-                collection(db, "courses"),
-                where("isPublished", "==", true)
-            ))
-        ]);
 
     const courseMap = new Map();
 
-    [
-        ...publishedSnapshot.docs,
-        ...alternativeSnapshot.docs
-    ].forEach(document => {
-        courseMap.set(document.id, {
-            ...document.data(),
-            id: document.id
-        });
+    const queries = [
+        query(
+            collection(db, "courses"),
+            where("published", "==", true)
+        ),
+
+        query(
+            collection(db, "courses"),
+            where("isPublished", "==", true)
+        )
+    ];
+
+    const results = await Promise.allSettled(
+        queries.map(courseQuery => getDocs(courseQuery))
+    );
+
+    results.forEach((result, index) => {
+
+        if (result.status === "fulfilled") {
+
+            result.value.docs.forEach(document => {
+
+                courseMap.set(document.id, {
+                    ...document.data(),
+                    id: document.id
+                });
+
+            });
+
+        } else {
+
+            console.error(
+                `Course query ${index + 1} failed:`,
+                result.reason
+            );
+
+        }
+
     });
 
     studentCourses = [...courseMap.values()];
 
-    console.log("Loaded courses:", studentCourses.length);
+    console.log(
+        "Loaded published courses:",
+        studentCourses.length
+    );
+
 }
-
-
 async function loadStudentEnrollments() {
     const snapshot = await getDocs(query(
         collection(db, "enrollments"),
@@ -442,34 +462,28 @@ async function loadStudentAnnouncements() {
         studentAnnouncements = [];
     }
 }
-
-
 /* ============================================================
    6. LOAD ALL MAIN STUDENT DATA
 ============================================================ */
 
 async function loadAllStudentData() {
 
-    const tasks = [
-        ["Courses", loadCourses],
-        ["Enrollments", loadStudentEnrollments],
-        ["Results", loadStudentResults],
-        ["Certificates", loadStudentCertificates],
-        ["Completed lessons", loadCompletedLessons],
-        ["Announcements", loadStudentAnnouncements],
-        ["Notifications", loadStudentNotifications]
-    ];
+    console.log("Starting student dashboard data loading...");
 
-    const responses = await Promise.allSettled(
-        tasks.map(([, task]) => task())
-    );
+    // STEP 1: Load courses and enrolments first
+    const courseTasks = await Promise.allSettled([
+        loadCourses(),
+        loadStudentEnrollments()
+    ]);
 
-    responses.forEach((response, index) => {
+    courseTasks.forEach((response, index) => {
 
         if (response.status === "rejected") {
 
             console.error(
-                `${tasks[index][0]} loading error:`,
+                index === 0
+                    ? "Courses loading error:"
+                    : "Enrollments loading error:",
                 response.reason
             );
 
@@ -477,7 +491,49 @@ async function loadAllStudentData() {
 
     });
 
-    console.log("All student data loading completed.");
+    // STEP 2: Display courses
+    loadStudentCourses();
+
+    loadExploreCourses();
+
+    // STEP 3: Load all other student information
+    const otherTasks = [
+        ["Results", loadStudentResults],
+        ["Certificates", loadStudentCertificates],
+        ["Completed lessons", loadCompletedLessons],
+        ["Announcements", loadStudentAnnouncements],
+        ["Notifications", loadStudentNotifications],
+
+        // Past Questions
+        ["Past Questions", loadStudentPastQuestions],
+
+        // Practice Questions
+        ["Practice Questions", loadStudentPracticeQuestions]
+    ];
+
+    const responses = await Promise.allSettled(
+        otherTasks.map(([, task]) => task())
+    );
+
+    responses.forEach((response, index) => {
+
+        if (response.status === "rejected") {
+
+            console.error(
+                `${otherTasks[index][0]} loading error:`,
+                response.reason
+            );
+
+        }
+
+    });
+
+    // STEP 4: Update dashboard statistics
+    updateDashboardStatistics();
+
+    console.log(
+        "All student dashboard data loading completed."
+    );
 
 }
 /* ============================================================
@@ -527,8 +583,19 @@ function loadStudentInformation() {
    8. COURSE CARD
 ============================================================ */
 
-function createCourseCard(course) {
+function createCourseCard(course, type = "enrolled") {
+
     const image = course.image || course.thumbnail || "";
+
+    const isEnrolled = type === "enrolled";
+
+    const buttonText = isEnrolled
+        ? "Continue Learning"
+        : "View Course";
+
+    const buttonIcon = isEnrolled
+        ? "fa-arrow-right"
+        : "fa-eye";
 
     return `
         <article class="course-card">
@@ -540,7 +607,7 @@ function createCourseCard(course) {
                         ? `
                             <img
                                 src="${escapeHTML(image)}"
-                                alt="${escapeHTML(course.title)}"
+                                alt="${escapeHTML(course.title || "Course")}"
                             >
                         `
                         : `
@@ -581,8 +648,9 @@ function createCourseCard(course) {
                     href="course.html?id=${encodeURIComponent(course.id)}"
                     class="course-button"
                 >
-                    Continue Learning
-                    <i class="fa-solid fa-arrow-right"></i>
+                    ${buttonText}
+
+                    <i class="fa-solid ${buttonIcon}"></i>
                 </a>
 
             </div>
@@ -590,60 +658,80 @@ function createCourseCard(course) {
         </article>
     `;
 }
-
-
 /* ============================================================
    9. MY COURSES
 ============================================================ */
 
 function loadStudentCourses() {
+
     const fullList = $("studentCourseList");
+
     const overviewList = $("continueLearningContainer");
 
     const enrolledCourses = studentEnrollments
-        .map(enrollment =>
-            getCourseById(enrollment.courseId)
-        )
+        .map(enrollment => {
+
+            const course = getCourseById(enrollment.courseId);
+
+            if (!course) {
+
+                console.warn(
+                    "Enrolled course not found:",
+                    enrollment.courseId,
+                    enrollment.courseTitle
+                );
+
+                return null;
+
+            }
+
+            return {
+                ...course,
+                enrollmentId: enrollment.id
+            };
+
+        })
         .filter(Boolean);
 
     setText("myCourseCount", enrolledCourses.length);
 
     if (!enrolledCourses.length) {
+
         const empty = displayEmptyState(
-            "You have not enrolled in any courses yet. Explore courses to get started."
+            "You have not enrolled in any available courses yet. Explore courses to get started."
         );
 
-        if (fullList) {
-            fullList.innerHTML = empty;
-        }
+        if (fullList) fullList.innerHTML = empty;
 
-        if (overviewList) {
-            overviewList.innerHTML = empty;
-        }
+        if (overviewList) overviewList.innerHTML = empty;
 
         return;
+
     }
 
     if (fullList) {
+
         fullList.innerHTML = enrolledCourses
             .map(createCourseCard)
             .join("");
+
     }
 
     if (overviewList) {
+
         overviewList.innerHTML = enrolledCourses
             .slice(0, 3)
             .map(createCourseCard)
             .join("");
+
     }
 
     console.log(
         "Rendered enrolled courses:",
         enrolledCourses.length
     );
+
 }
-
-
 /* ============================================================
    10. EXPLORE COURSES
 ============================================================ */
@@ -2438,26 +2526,32 @@ function displayStudentNotes(searchValue = "") {
 ============================================================ */
 
 on("addNoteBtn", "click", () => {
-    $("noteForm")?.classList.remove("hidden");
+    const noteForm = $("noteForm");
+
+    if (!noteForm) return;
+
+    noteForm.style.display = "block";
 
     editingNoteId = null;
 
-    $("noteForm")?.reset();
+    noteForm.reset();
 
     setText("saveNoteBtn", "Save Note");
 });
-
 
 on("cancelNoteBtn", "click", () => {
-    $("noteForm")?.classList.add("hidden");
+    const noteForm = $("noteForm");
 
-    $("noteForm")?.reset();
+    if (!noteForm) return;
+
+    noteForm.style.display = "none";
+
+    noteForm.reset();
 
     editingNoteId = null;
 
     setText("saveNoteBtn", "Save Note");
 });
-
 
 /* ============================================================
    35. SAVE NOTE
@@ -2506,7 +2600,9 @@ on("noteForm", "submit", async event => {
 
         await loadStudentNotes();
 
-        $("noteForm")?.classList.add("hidden");
+      if ($("noteForm")) {
+    $("noteForm").style.display = "none";
+}
         $("noteForm")?.reset();
 
         editingNoteId = null;
@@ -2543,7 +2639,7 @@ function editStudentNote(noteId) {
     $("noteTitle").value = note.title || "";
     $("noteContent").value = note.content || "";
 
-    $("noteForm")?.classList.remove("hidden");
+    $("noteForm").style.display = "block";
 
     setText("saveNoteBtn", "Update Note");
 
@@ -2609,7 +2705,18 @@ document.addEventListener("click", event => {
 ============================================================ */
 
 async function loadStudentPastQuestions() {
+
     try {
+
+        // STEP 1: Load published courses first
+        await loadCourses();
+
+        console.log(
+            "Courses available for Past Questions:",
+            studentCourses.length
+        );
+
+        // STEP 2: Load past questions from Firestore
         const snapshot = await getDocs(
             collection(db, "pastQuestions")
         );
@@ -2619,13 +2726,16 @@ async function loadStudentPastQuestions() {
             id: document.id
         }));
 
+        // STEP 3: Sort questions by newest first
         studentPastQuestions.sort((a, b) =>
             dateMillis(b.createdAt) -
             dateMillis(a.createdAt)
         );
 
+        // STEP 4: Populate course dropdown
         populatePastQuestionCourseFilter();
 
+        // STEP 5: Display past question library
         displayPastQuestionLibrary();
 
         console.log(
@@ -2633,7 +2743,13 @@ async function loadStudentPastQuestions() {
             studentPastQuestions.length
         );
 
+        console.log(
+            "Available Past Question courses:",
+            studentCourses.length
+        );
+
     } catch (error) {
+
         console.error(
             "Past questions loading error:",
             error
@@ -2641,10 +2757,13 @@ async function loadStudentPastQuestions() {
 
         studentPastQuestions = [];
 
+        // Still attempt to display available courses
+        populatePastQuestionCourseFilter();
+
         displayPastQuestionLibrary();
+
     }
 }
-
 
 /* ============================================================
    39. PAST QUESTION COURSE FILTER
@@ -2657,41 +2776,33 @@ function populatePastQuestionCourseFilter() {
 
     const previous = filter.value;
 
-    const courses = [
-        ...new Set(
-            studentPastQuestions.map(question =>
-                question.courseId
-            ).filter(Boolean)
-        )
-    ];
+    // Get all published courses
+    const availableCourses = studentCourses.filter(
+        isCoursePublished
+    );
 
     filter.innerHTML = `
         <option value="">All Courses</option>
     `;
 
-    courses.forEach(courseId => {
-        const question = studentPastQuestions.find(
-            item => item.courseId === courseId
-        );
-
+    availableCourses.forEach(course => {
         const option = document.createElement("option");
 
-        option.value = courseId;
-
-        option.textContent =
-            question?.courseTitle ||
-            getCourseById(courseId)?.title ||
-            courseId;
+        option.value = String(course.id);
+        option.textContent = course.title || "Untitled Course";
 
         filter.appendChild(option);
     });
 
-    filter.value = courses.includes(previous)
-        ? previous
-        : "";
+    // Preserve previous selection
+    if (
+        [...filter.options].some(
+            option => option.value === previous
+        )
+    ) {
+        filter.value = previous;
+    }
 }
-
-
 /* ============================================================
    40. DISPLAY PAST QUESTION LIBRARY
 ============================================================ */
@@ -3187,26 +3298,64 @@ function renderPastQuestionReview() {
 ============================================================ */
 
 async function loadStudentPracticeQuestions() {
+
+    console.log("Starting Practice Questions loading...");
+
     try {
+
+        // STEP 1: Load published courses
+        await loadCourses();
+
+        console.log(
+            "Courses available for Practice Questions:",
+            studentCourses.length
+        );
+
+        // STEP 2: Fetch questions from Firestore
         const snapshot = await getDocs(
             collection(db, "practiceQuestions")
         );
 
+        console.log(
+            "Firestore Practice Questions:",
+            snapshot.size
+        );
+
+        // STEP 3: Store question data
         studentPracticeQuestions = snapshot.docs.map(document => ({
             ...document.data(),
             id: document.id
         }));
 
-        populatePracticeCourseFilter();
-
-        displayPracticeQuestionLibrary();
-
+        // STEP 4: Display complete question data
         console.log(
-            "Loaded practice questions:",
+            "FULL PRACTICE QUESTION:",
+            JSON.stringify(
+                studentPracticeQuestions[0] || null,
+                null,
+                2
+            )
+        );
+
+        // STEP 5: Display all question records
+        console.log(
+            "TOTAL PRACTICE QUESTIONS:",
             studentPracticeQuestions.length
         );
 
+        // STEP 6: Populate course dropdown
+        populatePracticeCourseFilter();
+
+        // STEP 7: Display practice question library
+        displayPracticeQuestionLibrary();
+
+        // STEP 8: Confirm loading
+        console.log(
+            "Practice Questions loading completed successfully."
+        );
+
     } catch (error) {
+
         console.error(
             "Practice questions loading error:",
             error
@@ -3214,57 +3363,85 @@ async function loadStudentPracticeQuestions() {
 
         studentPracticeQuestions = [];
 
+        populatePracticeCourseFilter();
+
         displayPracticeQuestionLibrary();
+
+        safeAlert(
+            "Unable to load Practice Questions. Please check your connection and try again."
+        );
     }
 }
-
-
 /* ============================================================
    46. PRACTICE COURSE FILTER
 ============================================================ */
 
 function populatePracticeCourseFilter() {
+
     const filter = $("practiceCourseFilter");
 
     if (!filter) return;
 
     const previous = filter.value;
 
-    const courseIds = [
-        ...new Set(
-            studentPracticeQuestions.map(question =>
-                question.courseId
-            ).filter(Boolean)
-        )
-    ];
+    // Get published courses
+    const availableCourses = studentCourses.filter(
+        isCoursePublished
+    );
 
+    // Reset dropdown
     filter.innerHTML = `
         <option value="">All Courses</option>
     `;
 
-    courseIds.forEach(courseId => {
-        const question = studentPracticeQuestions.find(
-            item => item.courseId === courseId
-        );
+    // Add published courses
+    availableCourses.forEach(course => {
 
         const option = document.createElement("option");
 
-        option.value = courseId;
+        option.value = String(course.id);
 
         option.textContent =
-            question?.courseTitle ||
-            getCourseById(courseId)?.title ||
-            courseId;
+            course.title || "Untitled Course";
 
         filter.appendChild(option);
+
     });
 
-    filter.value = courseIds.includes(previous)
-        ? previous
-        : "";
+    // Preserve previous selection
+    if (
+        [...filter.options].some(
+            option => option.value === previous
+        )
+    ) {
+        filter.value = previous;
+    }
+
+    // Debug course matching
+    console.log(
+        "Practice course filter options:",
+        [...filter.options].map(option => ({
+            id: option.value,
+            title: option.textContent
+        }))
+    );
+
+    console.log(
+        "Unmatched Practice Question course IDs:",
+        studentPracticeQuestions
+            .filter(question =>
+                !availableCourses.some(course =>
+                    String(course.id) ===
+                    String(question.courseId)
+                )
+            )
+            .map(question => ({
+                question: question.question,
+                courseId: question.courseId,
+                courseTitle: question.courseTitle
+            }))
+    );
 }
-
-
 /* ============================================================
    47. PRACTICE QUESTION LIBRARY
 ============================================================ */
@@ -3278,7 +3455,8 @@ function displayPracticeQuestionLibrary() {
 
     const filtered = studentPracticeQuestions.filter(question => {
         const matchesCourse =
-            !courseFilter || question.courseId === courseFilter;
+            !courseFilter ||
+            String(question.courseId) === String(courseFilter);
 
         const matchesDifficulty =
             !difficultyFilter ||
@@ -3288,7 +3466,54 @@ function displayPracticeQuestionLibrary() {
         return matchesCourse && matchesDifficulty;
     });
 
-    setText("practiceQuestionCount", filtered.length);
+    const countDropdown = $("practiceQuestionCount");
+
+    if (countDropdown) {
+        const previousValue = Number(countDropdown.value);
+
+        countDropdown.innerHTML = "";
+
+        if (filtered.length === 0) {
+            const option = document.createElement("option");
+
+            option.value = "";
+            option.textContent = "No questions available";
+            option.disabled = true;
+            option.selected = true;
+
+            countDropdown.appendChild(option);
+        } else {
+            const questionOptions = [5, 10, 15, 20, 25, 30, 40, 50]
+                .filter(count => count <= filtered.length);
+
+            // Include the exact available number if it is not already listed.
+            if (!questionOptions.includes(filtered.length)) {
+                questionOptions.push(filtered.length);
+            }
+
+            questionOptions.sort((a, b) => a - b);
+
+            questionOptions.forEach(count => {
+                const option = document.createElement("option");
+
+                option.value = count;
+                option.textContent = `${count} Questions`;
+
+                countDropdown.appendChild(option);
+            });
+
+            // Keep the previous selection if it is still available.
+            if (questionOptions.includes(previousValue)) {
+                countDropdown.value = String(previousValue);
+            } else {
+                countDropdown.value = String(
+                    questionOptions.includes(10)
+                        ? 10
+                        : questionOptions[0]
+                );
+            }
+        }
+    }
 
     const startButton = $("startPracticeBtn");
 
@@ -3299,96 +3524,171 @@ function displayPracticeQuestionLibrary() {
 
 
 on("practiceCourseFilter", "change", displayPracticeQuestionLibrary);
+
 on("practiceDifficultyFilter", "change", displayPracticeQuestionLibrary);
-
-
 /* ============================================================
    48. START PRACTICE SESSION
 ============================================================ */
 
 on("startPracticeBtn", "click", () => {
-    const courseId =
-        $("practiceCourseFilter")?.value || "";
 
-    const difficulty =
-        $("practiceDifficultyFilter")?.value || "";
+    console.log("START PRACTICE BUTTON CLICKED");
 
-    const requestedCount = Math.max(
-        1,
-        Number($("practiceQuestionCount")?.value) || 10
-    );
+    try {
 
-    let questions = studentPracticeQuestions.filter(question => {
-        const matchesCourse =
-            !courseId || question.courseId === courseId;
+        // STEP 1: Get selected filters
+        const courseId =
+            $("practiceCourseFilter")?.value || "";
 
-        const matchesDifficulty =
-            !difficulty ||
-            normalizeText(question.difficulty) ===
-            normalizeText(difficulty);
+        const difficulty =
+            $("practiceDifficultyFilter")?.value || "";
 
-        return matchesCourse && matchesDifficulty;
-    });
+        const requestedCount = Math.max(
+            1,
+            Number($("practiceQuestionCount")?.value) || 10
+        );
 
-    if (!questions.length) {
-        safeAlert("No practice questions are available for this selection.");
-        return;
+        console.log("Practice filters:", {
+            courseId,
+            difficulty,
+            requestedCount,
+            totalQuestions: studentPracticeQuestions.length
+        });
+
+        // STEP 2: Filter available questions
+        let questions = studentPracticeQuestions.filter(question => {
+
+            const matchesCourse =
+                !courseId ||
+                String(question.courseId) === String(courseId);
+
+            const matchesDifficulty =
+                !difficulty ||
+                normalizeText(question.difficulty) ===
+                normalizeText(difficulty);
+
+            return matchesCourse && matchesDifficulty;
+
+        });
+
+        console.log(
+            "Matching Practice Questions:",
+            questions.length
+        );
+
+        // STEP 3: Check question availability
+        if (!questions.length) {
+
+            safeAlert(
+                "No practice questions are available for this selection."
+            );
+
+            return;
+        }
+
+        // STEP 4: Shuffle and select questions
+        questions = questions
+            .sort(() => Math.random() - 0.5)
+            .slice(0, requestedCount)
+            .map(normalizeQuestion);
+
+        // STEP 5: Initialize practice session
+        currentPracticeQuestions = questions;
+
+        currentPracticeIndex = 0;
+
+        practiceAnswers = {};
+
+        practiceSubmitted = false;
+
+        // STEP 6: Set session title
+        const selectedCourse = getCourseById(courseId);
+
+        setText(
+            "practiceSessionTitle",
+            selectedCourse?.title ||
+            questions[0].courseTitle ||
+            "Practice Session"
+        );
+
+        // STEP 7: Display question area
+        const questionArea = $("practiceQuestionArea");
+
+        if (!questionArea) {
+            console.error("Practice question area not found.");
+            return;
+        }
+
+        questionArea.hidden = false;
+
+        questionArea.classList.remove("hidden");
+
+        // STEP 8: Hide previous results
+        const resultPanel = $("practiceResult");
+
+        if (resultPanel) {
+            resultPanel.hidden = true;
+            resultPanel.classList.add("hidden");
+            resultPanel.innerHTML = "";
+        }
+
+        // STEP 9: Render first question
+        renderPracticeQuestion();
+
+        console.log(
+            "Practice session started successfully:",
+            currentPracticeQuestions
+        );
+
+        // STEP 10: Scroll to question
+        questionArea.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+
+        console.error(
+            "START PRACTICE SESSION ERROR:",
+            error
+        );
+
+        safeAlert(
+            "Unable to start Practice Session. Please check the console."
+        );
+
     }
 
-    questions = questions
-        .sort(() => Math.random() - 0.5)
-        .slice(0, requestedCount)
-        .map(normalizeQuestion);
-
-    currentPracticeQuestions = questions;
-
-    currentPracticeIndex = 0;
-    practiceAnswers = {};
-    practiceSubmitted = false;
-
-    const selectedCourse = getCourseById(courseId);
-
-    setText(
-        "practiceSessionTitle",
-        selectedCourse?.title || "Practice Session"
-    );
-
-    $("practiceQuestionArea")?.classList.remove("hidden");
-
-    $("practiceResult")?.classList.add("hidden");
-
-    renderPracticeQuestion();
-
-    $("practiceQuestionArea")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
 });
-
-
 /* ============================================================
    49. RENDER PRACTICE QUESTION
 ============================================================ */
 
 function renderPracticeQuestion() {
+
     const container = $("practiceQuestionContainer");
 
-    if (!container || !currentPracticeQuestions.length) return;
+    if (!container || !currentPracticeQuestions.length) {
+        console.error("Practice question container or questions missing.");
+        return;
+    }
 
     const question =
         currentPracticeQuestions[currentPracticeIndex];
 
-    const selected = practiceAnswers[currentPracticeIndex];
+    const selected =
+        practiceAnswers[currentPracticeIndex];
 
+    // QUESTION PROGRESS
     setText(
         "practiceQuestionProgress",
         `Question ${currentPracticeIndex + 1} of ${currentPracticeQuestions.length}`
     );
 
-    const progress = (
-        (currentPracticeIndex + 1) /
-        currentPracticeQuestions.length
-    ) * 100;
+    // UPDATE PROGRESS BAR
+    const progress =
+        ((currentPracticeIndex + 1) /
+        currentPracticeQuestions.length) * 100;
 
     const progressBar = $("practiceProgressBar");
 
@@ -3396,14 +3696,15 @@ function renderPracticeQuestion() {
         progressBar.style.width = `${progress}%`;
     }
 
-    const answeredCount = Object.keys(practiceAnswers).length;
-
+    // UPDATE ANSWER COUNT
     setText(
         "practiceScorePreview",
-        `${answeredCount} answered`
+        `${Object.keys(practiceAnswers).length} answered`
     );
 
+    // RENDER QUESTION
     container.innerHTML = `
+
         <div class="question-card">
 
             <h3>
@@ -3417,6 +3718,7 @@ function renderPracticeQuestion() {
             <div class="question-options">
 
                 ${question.options.map(option => `
+
                     <label class="question-option">
 
                         <input
@@ -3433,46 +3735,102 @@ function renderPracticeQuestion() {
                         </span>
 
                     </label>
+
                 `).join("")}
 
             </div>
 
         </div>
+
     `;
 
     updatePracticeNavigation();
+
 }
 
+
+/* ============================================================
+   49A. UPDATE PRACTICE NAVIGATION
+============================================================ */
 
 function updatePracticeNavigation() {
+
     const previous = $("practicePreviousBtn");
+
     const next = $("practiceNextBtn");
+
     const submit = $("submitPracticeBtn");
 
+    const total =
+        currentPracticeQuestions.length;
+
+    const isFirst =
+        currentPracticeIndex === 0;
+
+    const isLast =
+        currentPracticeIndex === total - 1;
+
+    // PREVIOUS BUTTON
     if (previous) {
-        previous.disabled = currentPracticeIndex === 0;
+
+        previous.hidden = isFirst;
+
+        previous.disabled = isFirst;
+
     }
 
+    // NEXT BUTTON
     if (next) {
-        next.disabled =
-            currentPracticeIndex ===
-            currentPracticeQuestions.length - 1;
+
+        next.hidden = isLast;
+
+        next.disabled = isLast;
+
     }
 
+    // SUBMIT BUTTON
     if (submit) {
+
+        const shouldShow =
+            total > 0 &&
+            isLast &&
+            !practiceSubmitted;
+
+        submit.hidden = !shouldShow;
+
         submit.style.display =
-            currentPracticeIndex ===
-            currentPracticeQuestions.length - 1
-                ? "inline-flex"
-                : "none";
+            shouldShow ? "inline-flex" : "none";
+
+        submit.disabled = practiceSubmitted;
+
+        submit.textContent = "Submit Practice";
+
     }
+
+    console.log("Practice navigation:", {
+        totalQuestions: total,
+        currentQuestion: currentPracticeIndex + 1,
+        isFirst,
+        isLast,
+        submitVisible: submit ? !submit.hidden : false
+    });
+
 }
 
 
-document.addEventListener("change", event => {
-    if (event.target.name !== "practiceAnswer") return;
+/* ============================================================
+   49B. SAVE PRACTICE ANSWERS
+============================================================ */
 
-    if (practiceSubmitted) return;
+document.addEventListener("change", event => {
+
+    if (event.target.name !== "practiceAnswer") {
+        return;
+    }
+
+    if (practiceSubmitted) {
+        return;
+    }
 
     practiceAnswers[currentPracticeIndex] =
         event.target.value;
@@ -3481,75 +3839,143 @@ document.addEventListener("change", event => {
         "practiceScorePreview",
         `${Object.keys(practiceAnswers).length} answered`
     );
+
 });
 
+
+/* ============================================================
+   49C. PREVIOUS QUESTION
+============================================================ */
 
 on("practicePreviousBtn", "click", () => {
-    if (currentPracticeIndex > 0) {
+
+    if (
+        currentPracticeIndex > 0 &&
+        !practiceSubmitted
+    ) {
+
         currentPracticeIndex--;
+
         renderPracticeQuestion();
+
     }
+
 });
 
+
+/* ============================================================
+   49D. NEXT QUESTION
+============================================================ */
 
 on("practiceNextBtn", "click", () => {
+
     if (
         currentPracticeIndex <
-        currentPracticeQuestions.length - 1
+            currentPracticeQuestions.length - 1 &&
+        !practiceSubmitted
     ) {
+
         currentPracticeIndex++;
+
         renderPracticeQuestion();
+
     }
+
 });
-
-
 /* ============================================================
    50. SUBMIT PRACTICE SESSION
 ============================================================ */
 
 on("submitPracticeBtn", "click", () => {
-    if (practiceSubmitted) return;
 
-    const unanswered = currentPracticeQuestions.filter(
-        (_, index) => !practiceAnswers[index]
-    ).length;
+    console.log("SUBMIT PRACTICE BUTTON CLICKED");
 
-    if (unanswered && !window.confirm(
-        `You have ${unanswered} unanswered question(s). Submit anyway?`
-    )) {
-        return;
-    }
+    try {
 
-    practiceSubmitted = true;
-
-    let score = 0;
-
-    currentPracticeQuestions.forEach((question, index) => {
-        const selected = String(
-            practiceAnswers[index] || ""
-        ).trim().toLowerCase();
-
-        const correct = String(
-            question.correctAnswer || ""
-        ).trim().toLowerCase();
-
-        if (selected && selected === correct) {
-            score++;
+        // STEP 1: Prevent multiple submissions
+        if (practiceSubmitted) {
+            console.log("Practice already submitted.");
+            return;
         }
-    });
 
-    const total = currentPracticeQuestions.length;
+        // STEP 2: Check available questions
+        if (!currentPracticeQuestions.length) {
+            safeAlert("No practice questions found.");
+            return;
+        }
 
-    const percentage = Math.round(
-        (score / total) * 100
-    );
+        // STEP 3: Check unanswered questions
+        const unanswered = currentPracticeQuestions.filter(
+            (_, index) => practiceAnswers[index] === undefined
+        ).length;
 
-    const result = $("practiceResult");
+        if (
+            unanswered > 0 &&
+            !window.confirm(
+                `You have ${unanswered} unanswered question(s). Submit anyway?`
+            )
+        ) {
+            return;
+        }
 
-    if (result) {
+        // STEP 4: Calculate score
+        let score = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+
+        currentPracticeQuestions.forEach((question, index) => {
+
+            const selected = String(
+                practiceAnswers[index] || ""
+            ).trim().toUpperCase();
+
+            const correct = String(
+                question.correctAnswer || ""
+            ).trim().toUpperCase();
+
+            if (selected && selected === correct) {
+                score++;
+                correctCount++;
+            } else {
+                incorrectCount++;
+            }
+
+        });
+
+        // STEP 5: Calculate percentage
+        const total = currentPracticeQuestions.length;
+
+        const percentage = Math.round(
+            (score / total) * 100
+        );
+
+        // STEP 6: Mark session as submitted
+        practiceSubmitted = true;
+
+        console.log("Practice score:", {
+            score,
+            total,
+            percentage,
+            correctCount,
+            incorrectCount
+        });
+
+        // STEP 7: Display result
+        const result = $("practiceResult");
+
+        if (!result) {
+            console.error("practiceResult element not found.");
+            return;
+        }
+
+        result.hidden = false;
+
         result.classList.remove("hidden");
 
+        result.style.display = "block";
+
         result.innerHTML = `
+
             <div class="practice-result-card">
 
                 <h3>Practice Completed!</h3>
@@ -3558,95 +3984,179 @@ on("submitPracticeBtn", "click", () => {
                     ${percentage}%
                 </div>
 
-                <p>
-                    Correct Answers:
-                    <strong>${score} / ${total}</strong>
+                <p class="result-subtitle">
+                    Your Final Score
                 </p>
 
-                <p>
+                <div class="practice-result-stats">
+
+                    <div class="result-stat">
+                        <strong>${score}</strong>
+                        <span>Correct</span>
+                    </div>
+
+                    <div class="result-stat">
+                        <strong>${incorrectCount}</strong>
+                        <span>Incorrect</span>
+                    </div>
+
+                    <div class="result-stat">
+                        <strong>${total}</strong>
+                        <span>Total Questions</span>
+                    </div>
+
+                </div>
+
+                <p class="result-feedback">
+
                     ${
                         percentage >= 70
                             ? "Excellent performance! Keep it up."
                             : "Keep practising. Every attempt makes you better."
                     }
+
                 </p>
 
-                <button
-                    type="button"
-                    id="reviewPracticeAnswers"
-                >
-                    Review Answers
-                </button>
+                ${
+                    unanswered > 0
+                        ? `<p>You left ${unanswered} question(s) unanswered.</p>`
+                        : ""
+                }
+
+                <h4>Answer Review</h4>
 
             </div>
+
         `;
+
+        // STEP 8: Render answer review
+        renderPracticeReview();
+
+        // STEP 9: Disable submission button
+        const submitButton = $("submitPracticeBtn");
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Practice Submitted";
+        }
+
+        // STEP 10: Scroll to results
+        result.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        console.log("Practice submission completed successfully.");
+
+    } catch (error) {
+
+        console.error("Practice submission error:", error);
+
+        safeAlert(
+            "An error occurred while submitting your practice. Check the browser console."
+        );
+
     }
 
-    renderPracticeReview();
 });
-
-
 /* ============================================================
    51. REVIEW PRACTICE ANSWERS
 ============================================================ */
 
 function renderPracticeReview() {
+
     const container = $("practiceQuestionContainer");
 
     if (!container) return;
 
-    container.innerHTML = currentPracticeQuestions.map(
-        (question, index) => {
-            const selected =
-                practiceAnswers[index] || "Not answered";
+    container.innerHTML = `
 
-            const correct =
-                question.correctAnswer || "Not provided";
+        <div class="practice-review-header">
+            <h3>Answer Review</h3>
+            <p>Review your answers and understand the correct options.</p>
+        </div>
+
+        ${currentPracticeQuestions.map((question, index) => {
+
+            const selected = String(
+                practiceAnswers[index] || ""
+            ).trim().toUpperCase();
+
+            const correct = String(
+                question.correctAnswer || ""
+            ).trim().toUpperCase();
 
             const isCorrect =
-                String(selected).toLowerCase() ===
-                String(correct).toLowerCase();
+                selected !== "" && selected === correct;
+
+            const selectedOption = question.options.find(
+                option => option.key.toUpperCase() === selected
+            );
+
+            const correctOption = question.options.find(
+                option => option.key.toUpperCase() === correct
+            );
 
             return `
+
                 <article class="question-review-card">
 
-                    <h4>
-                        Question ${index + 1}
-                    </h4>
+                    <h4>Question ${index + 1}</h4>
 
                     <p>
                         ${escapeHTML(question.question)}
                     </p>
 
                     <p>
-                        Your Answer:
-                        ${escapeHTML(selected)}
+                        <strong>Your Answer:</strong>
+
+                        ${
+                            selectedOption
+                                ? `${escapeHTML(selected)}. ${escapeHTML(selectedOption.value)}`
+                                : "Not answered"
+                        }
                     </p>
 
                     <p>
-                        Correct Answer:
-                        ${escapeHTML(correct)}
+                        <strong>Correct Answer:</strong>
+
+                        ${
+                            correctOption
+                                ? `${escapeHTML(correct)}. ${escapeHTML(correctOption.value)}`
+                                : "Not provided"
+                        }
                     </p>
 
-                    <strong>
-                        ${isCorrect ? "Correct" : "Incorrect"}
-                    </strong>
+                    <div class="answer-status ${
+                        isCorrect ? "correct" : "incorrect"
+                    }">
+
+                        ${isCorrect ? "Correct Answer" : "Incorrect Answer"}
+
+                    </div>
 
                     ${
                         question.explanation
                             ? `
-                                <p>
-                                    Explanation:
-                                    ${escapeHTML(question.explanation)}
-                                </p>
+                                <div class="question-explanation">
+                                    <strong>Explanation</strong>
+
+                                    <p>
+                                        ${escapeHTML(question.explanation)}
+                                    </p>
+                                </div>
                             `
                             : ""
                     }
 
                 </article>
+
             `;
-        }
-    ).join("");
+
+        }).join("")}
+
+    `;
+
 }
 
 /* ============================================================
@@ -4771,10 +5281,7 @@ try {
         // Load main dashboard data
         await loadAllStudentData();
 
-        // Render dashboard
-        loadStudentCourses();
-        loadExploreCourses();
-        updateDashboardStatistics();
+    
 
         // Initialize additional features
         initializeThemeToggle();

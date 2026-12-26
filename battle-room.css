@@ -1,31 +1,34 @@
 /* =========================================
    LEARNSPHERE BATTLE ROOM
-   PREMIUM DARK NAVY & TEAL THEME
+   PREMIUM DARK + LIGHT BLUE THEME
 ========================================= */
 
 
 /* ROOT VARIABLES */
 
 :root {
-    --background: #071521;
-    --background-soft: #0B1D2B;
+    --background: #101820;
+    --background-soft: #17232E;
 
-    --surface: #102536;
-    --surface-light: #163448;
-    --surface-hover: #1B4054;
+    --surface: #1E2B36;
+    --surface-light: #293946;
+    --surface-hover: #344655;
 
-    --primary: #0D9488;
-    --primary-light: #2DD4BF;
-    --primary-soft: rgba(13, 148, 136, 0.14);
+    --primary: #38BDF8;
+    --primary-light: #7DD3FC;
+    --primary-dark: #0284C7;
+    --primary-soft: rgba(56, 189, 248, 0.12);
 
     --success: #22C55E;
-    --danger: #F87171;
+    --danger: #EF4444;
     --warning: #FBBF24;
+    --grey: #64748B;
 
-    --text: #F1F5F9;
-    --text-soft: #94A3B8;
+    --text: #F8FAFC;
+    --text-soft: #CBD5E1;
+    --muted: #94A3B8;
 
-    --border: #244155;
+    --border: #394956;
 }
 
 
@@ -87,6 +90,7 @@ body {
 
 .back-btn:hover {
     background: var(--primary);
+    color: #101820;
     border-color: var(--primary);
     transform: translateY(-2px);
 }
@@ -104,7 +108,7 @@ body {
 
 .brand-icon {
     font-size: 23px;
-    color: var(--primary-light);
+    color: var(--primary);
 }
 
 
@@ -127,7 +131,7 @@ body {
     background: var(--success);
     border-radius: 50%;
 
-    box-shadow: 0 0 12px var(--success);
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
 }
 
 
@@ -156,10 +160,10 @@ body {
     padding: 7px 14px;
     margin-bottom: 13px;
 
-    color: var(--primary-light);
+    color: var(--primary);
     background: var(--primary-soft);
 
-    border: 1px solid rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.2);
     border-radius: 30px;
 
     font-size: 11px;
@@ -201,7 +205,7 @@ body {
 
 
 .timer-label {
-    color: var(--text-soft);
+    color: var(--muted);
 
     font-size: 10px;
     font-weight: bold;
@@ -215,7 +219,7 @@ body {
     font-size: 36px;
     font-weight: bold;
 
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-variant-numeric: tabular-nums;
 }
@@ -262,7 +266,7 @@ body {
 
 .player-card.active {
     border-color: var(--primary);
-    box-shadow: 0 0 22px rgba(13, 148, 136, 0.15);
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.12);
 }
 
 
@@ -290,7 +294,7 @@ body {
 
 
 .player-label {
-    color: var(--text-soft);
+    color: var(--muted);
 
     font-size: 10px;
     font-weight: bold;
@@ -309,7 +313,7 @@ body {
 
 
 .player-score {
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-size: 23px;
     font-weight: bold;
@@ -317,7 +321,7 @@ body {
 
 
 .player-score small {
-    color: var(--text-soft);
+    color: var(--muted);
     font-size: 9px;
 }
 
@@ -332,8 +336,8 @@ body {
     align-items: center;
     justify-content: center;
 
-    background: rgba(248, 113, 113, 0.1);
-    border: 1px solid rgba(248, 113, 113, 0.25);
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
     border-radius: 50%;
 
     color: var(--danger);
@@ -396,7 +400,7 @@ body {
 .question-progress span {
     display: block;
 
-    color: var(--text-soft);
+    color: var(--muted);
 
     font-size: 10px;
     font-weight: bold;
@@ -446,7 +450,7 @@ body {
 
     background: linear-gradient(
         90deg,
-        var(--primary),
+        var(--primary-dark),
         var(--primary-light)
     );
 
@@ -470,7 +474,7 @@ body {
 
 
 .question-label {
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-size: 11px;
     font-weight: bold;
@@ -535,8 +539,8 @@ body {
 
 
 .answer-option.selected {
-    border-color: var(--primary-light);
-    background: rgba(13, 148, 136, 0.2);
+    border-color: var(--primary);
+    background: rgba(56, 189, 248, 0.15);
 }
 
 
@@ -548,7 +552,7 @@ body {
 
 .answer-option.wrong {
     border-color: var(--danger);
-    background: rgba(248, 113, 113, 0.12);
+    background: rgba(239, 68, 68, 0.12);
 }
 
 
@@ -570,11 +574,11 @@ body {
 
     flex-shrink: 0;
 
-    background: rgba(45, 212, 191, 0.1);
-    border: 1px solid rgba(45, 212, 191, 0.15);
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.2);
     border-radius: 7px;
 
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-weight: bold;
 }
@@ -614,7 +618,7 @@ body {
 .next-btn {
     padding: 14px 23px;
 
-    color: #FFFFFF;
+    color: #101820;
     background: var(--primary);
 
     border: none;
@@ -631,7 +635,7 @@ body {
 
 .next-btn:hover:not(:disabled) {
     background: var(--primary-light);
-    color: #071521;
+    color: #101820;
 
     transform: translateY(-2px);
 }
@@ -665,7 +669,7 @@ body {
 
 
 .result-label {
-    color: var(--primary-light);
+    color: var(--primary);
 
     font-size: 11px;
     font-weight: bold;
@@ -699,7 +703,7 @@ body {
 .return-btn {
     padding: 14px 25px;
 
-    color: #FFFFFF;
+    color: #101820;
     background: var(--primary);
 
     border: none;
@@ -716,7 +720,7 @@ body {
 
 .return-btn:hover {
     background: var(--primary-light);
-    color: #071521;
+    color: #101820;
 
     transform: translateY(-2px);
 }
@@ -729,9 +733,9 @@ body {
     margin-top: 20px;
 
     color: #FCA5A5;
-    background: rgba(248, 113, 113, 0.1);
+    background: rgba(239, 68, 68, 0.1);
 
-    border: 1px solid rgba(248, 113, 113, 0.25);
+    border: 1px solid rgba(239, 68, 68, 0.25);
     border-radius: 9px;
 
     font-size: 13px;
@@ -753,7 +757,7 @@ body {
 
     text-align: center;
 
-    color: var(--text-soft);
+    color: var(--muted);
     background: var(--background-soft);
 
     border-top: 1px solid var(--border);
