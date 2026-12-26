@@ -3661,7 +3661,7 @@ let aiIsSending = false;
 
 /* ------------------------------------------------------------
    AI ELEMENT HELPERS
------------------------------------------------------------- */
+============================================================ */
 
 function getAIElement(id) {
     return document.getElementById(id);
@@ -3669,6 +3669,7 @@ function getAIElement(id) {
 
 
 function getAIResponseText(data) {
+
     return (
         data?.reply ||
         data?.response ||
@@ -3676,21 +3677,25 @@ function getAIResponseText(data) {
         data?.message ||
         data?.text ||
         data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "I couldn't generate a response. Please try again."
+        ""
     );
+
 }
 
 
 function scrollAIToBottom() {
+
     const container = getAIElement("aiMessages");
 
     if (container) {
         container.scrollTop = container.scrollHeight;
     }
+
 }
 
 
 function renderAIMessage(role, content) {
+
     const container = getAIElement("aiMessages");
 
     if (!container) return;
@@ -3702,7 +3707,9 @@ function renderAIMessage(role, content) {
             ? "ai-message user-message"
             : "ai-message assistant-message";
 
-    const label = role === "user" ? "You" : "LearnSphere AI";
+    const label = role === "user"
+        ? "You"
+        : "LearnSphere AI";
 
     message.innerHTML = `
         <div class="ai-message-content">
@@ -3714,17 +3721,21 @@ function renderAIMessage(role, content) {
     container.appendChild(message);
 
     scrollAIToBottom();
+
 }
 
 
+/* ------------------------------------------------------------
+   AI TYPING INDICATOR
+============================================================ */
+
 function showAITyping() {
+
     const container = getAIElement("aiMessages");
 
     if (!container) return;
 
-    const existing = getAIElement("aiTypingIndicator");
-
-    if (existing) existing.remove();
+    removeAITyping();
 
     const typing = document.createElement("div");
 
@@ -3741,13 +3752,43 @@ function showAITyping() {
     container.appendChild(typing);
 
     scrollAIToBottom();
+
 }
 
 
 function removeAITyping() {
+
     const typing = getAIElement("aiTypingIndicator");
 
     if (typing) typing.remove();
+
+}
+
+
+/* ------------------------------------------------------------
+   STUDENT PROFILE FOR AI
+============================================================ */
+
+function getAIStudentProfile() {
+
+    return {
+        fullName:
+            currentStudent?.fullName ||
+            currentStudent?.displayName ||
+            "",
+
+        department:
+            currentStudent?.department || "",
+
+        level:
+            String(currentStudent?.level || ""),
+
+        university:
+            currentStudent?.university ||
+            currentStudent?.institution ||
+            ""
+    };
+
 }
 
 
@@ -3775,14 +3816,27 @@ async function saveAIConversationMessage(role, content) {
             const conversation = await addDoc(
                 conversationsRef,
                 {
-                    title: content.substring(0, 60),
+                    title:
+                        role === "user"
+                            ? content.substring(0, 60)
+                            : "New conversation",
+
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp()
                 }
             );
 
             aiConversationId = conversation.id;
+
         }
+
+        const conversationRef = doc(
+            db,
+            "users",
+            user.uid,
+            "aiConversations",
+            aiConversationId
+        );
 
         await addDoc(
             collection(
@@ -3800,11 +3854,25 @@ async function saveAIConversationMessage(role, content) {
             }
         );
 
+        await updateDoc(conversationRef, {
+
+            updatedAt: serverTimestamp(),
+
+            ...(role === "user"
+                ? { title: content.substring(0, 60) }
+                : {})
+
+        });
+
     } catch (error) {
 
-        console.error("Could not save AI conversation:", error);
+        console.error(
+            "Could not save AI conversation:",
+            error
+        );
 
     }
+
 }
 
 
@@ -3840,6 +3908,7 @@ async function loadAIConversations() {
             `;
 
             return;
+
         }
 
         const conversations = [];
@@ -3855,7 +3924,8 @@ async function loadAIConversations() {
 
         conversations.sort((a, b) => {
 
-            return dateMillis(b.updatedAt) - dateMillis(a.updatedAt);
+            return dateMillis(b.updatedAt) -
+                   dateMillis(a.updatedAt);
 
         });
 
@@ -3867,7 +3937,9 @@ async function loadAIConversations() {
                     class="ai-conversation-item"
                     data-conversation-id="${escapeHTML(conversation.id)}"
                 >
-                    ${escapeHTML(conversation.title || "New conversation")}
+                    ${escapeHTML(
+                        conversation.title || "New conversation"
+                    )}
                 </button>
             `;
 
@@ -3875,14 +3947,19 @@ async function loadAIConversations() {
 
     } catch (error) {
 
-        console.error("Could not load AI conversations:", error);
+        console.error(
+            "Could not load AI conversations:",
+            error
+        );
 
         container.innerHTML = `
             <p class="empty-state">
                 Could not load conversations.
             </p>
         `;
+
     }
+
 }
 
 
@@ -3894,7 +3971,7 @@ async function openAIConversation(conversationId) {
 
     const user = auth.currentUser;
 
-    if (!user || !conversationId) return;
+    if (!user || !conversationId || aiIsSending) return;
 
     try {
 
@@ -3910,11 +3987,14 @@ async function openAIConversation(conversationId) {
         );
 
         aiConversationId = conversationId;
+
         aiChatHistory = [];
 
         const container = getAIElement("aiMessages");
 
-        if (container) container.innerHTML = "";
+        if (container) {
+            container.innerHTML = "";
+        }
 
         const messages = [];
 
@@ -3926,31 +4006,43 @@ async function openAIConversation(conversationId) {
 
         messages.sort((a, b) => {
 
-            return dateMillis(a.createdAt) - dateMillis(b.createdAt);
+            return dateMillis(a.createdAt) -
+                   dateMillis(b.createdAt);
 
         });
 
         messages.forEach((message) => {
 
-            const role =
-                message.role === "assistant" ? "assistant" : "user";
+            const content = message.content || "";
 
-            renderAIMessage(role, message.content || "");
+            const isUser = message.role === "user";
+
+            renderAIMessage(
+                isUser ? "user" : "assistant",
+                content
+            );
 
             aiChatHistory.push({
-                role,
-                content: message.content || ""
+
+                role: isUser ? "user" : "model",
+
+                text: content
+
             });
 
         });
 
     } catch (error) {
 
-        console.error("Could not open AI conversation:", error);
+        console.error(
+            "Could not open AI conversation:",
+            error
+        );
 
         safeAlert("Unable to open this conversation.");
 
     }
+
 }
 
 
@@ -3967,6 +4059,7 @@ async function sendAIMessage(message) {
         safeAlert("Please log in to use LearnSphere AI.");
 
         return;
+
     }
 
     if (!message || aiIsSending) return;
@@ -3975,13 +4068,21 @@ async function sendAIMessage(message) {
 
     const sendButton = getAIElement("aiSendButton");
 
-    if (sendButton) sendButton.disabled = true;
+    const input = getAIElement("aiUserInput");
+
+    if (sendButton) {
+        sendButton.disabled = true;
+    }
 
     renderAIMessage("user", message);
 
+    // Add user message to conversation history.
     aiChatHistory.push({
+
         role: "user",
-        content: message
+
+        text: message
+
     });
 
     await saveAIConversationMessage("user", message);
@@ -4000,39 +4101,57 @@ async function sendAIMessage(message) {
 
             body: JSON.stringify({
 
-                message,
+                message: message,
 
                 history: aiChatHistory,
 
-                mode: aiStudyMode
+                mode: aiStudyMode,
+
+                student: getAIStudentProfile()
 
             })
 
         });
 
-        if (!response.ok) {
-
-            const errorText = await response.text();
-
-            throw new Error(
-                errorText || `AI request failed: ${response.status}`
-            );
-        }
-
         const data = await response.json();
 
+        if (!response.ok || data.success === false) {
+
+            throw new Error(
+                data.error ||
+                data.message ||
+                `AI request failed: ${response.status}`
+            );
+
+        }
+
         const reply = getAIResponseText(data);
+
+        if (!reply) {
+
+            throw new Error(
+                "The AI returned an empty response."
+            );
+
+        }
 
         removeAITyping();
 
         renderAIMessage("assistant", reply);
 
+        // Gemini uses "model" for assistant responses.
         aiChatHistory.push({
-            role: "assistant",
-            content: reply
+
+            role: "model",
+
+            text: reply
+
         });
 
-        await saveAIConversationMessage("assistant", reply);
+        await saveAIConversationMessage(
+            "assistant",
+            reply
+        );
 
         await loadAIConversations();
 
@@ -4040,24 +4159,30 @@ async function sendAIMessage(message) {
 
         removeAITyping();
 
-        console.error("LearnSphere AI error:", error);
+        console.error(
+            "LearnSphere AI error:",
+            error
+        );
 
         renderAIMessage(
             "assistant",
-            "Sorry, I couldn't connect to LearnSphere AI. Please try again."
+            `Sorry, I couldn't generate a response. ${error.message || "Please try again."}`
         );
 
     } finally {
 
         aiIsSending = false;
 
-        if (sendButton) sendButton.disabled = false;
+        if (sendButton) {
+            sendButton.disabled = false;
+        }
 
-        const input = getAIElement("aiUserInput");
-
-        if (input) input.focus();
+        if (input) {
+            input.focus();
+        }
 
     }
+
 }
 
 
@@ -4075,7 +4200,7 @@ on("aiChatForm", "submit", async (event) => {
 
     const message = input.value.trim();
 
-    if (!message) return;
+    if (!message || aiIsSending) return;
 
     input.value = "";
 
@@ -4091,6 +4216,8 @@ on("aiChatForm", "submit", async (event) => {
 document.querySelectorAll(".ai-study-mode-btn").forEach((button) => {
 
     button.addEventListener("click", () => {
+
+        if (aiIsSending) return;
 
         aiStudyMode = button.dataset.mode || "explain";
 
@@ -4119,7 +4246,7 @@ document.querySelectorAll(".ai-suggestion").forEach((button) => {
             button.dataset.prompt ||
             button.textContent.trim();
 
-        if (!suggestion) return;
+        if (!suggestion || aiIsSending) return;
 
         await sendAIMessage(suggestion);
 
@@ -4134,6 +4261,8 @@ document.querySelectorAll(".ai-suggestion").forEach((button) => {
 
 on("newAIChat", "click", () => {
 
+    if (aiIsSending) return;
+
     aiConversationId = null;
 
     aiChatHistory = [];
@@ -4146,6 +4275,7 @@ on("newAIChat", "click", () => {
             <div class="ai-message assistant-message">
                 <div class="ai-message-content">
                     <strong>LearnSphere AI</strong>
+
                     <p>
                         Hello! I'm ready to help you understand your courses,
                         prepare for exams and improve your learning.
@@ -4169,6 +4299,8 @@ on("newAIChat", "click", () => {
 
 on("clearAIChat", "click", () => {
 
+    if (aiIsSending) return;
+
     aiConversationId = null;
 
     aiChatHistory = [];
@@ -4181,7 +4313,10 @@ on("clearAIChat", "click", () => {
             <div class="ai-message assistant-message">
                 <div class="ai-message-content">
                     <strong>LearnSphere AI</strong>
-                    <p>Chat cleared. What would you like to learn today?</p>
+
+                    <p>
+                        Chat cleared. What would you like to learn today?
+                    </p>
                 </div>
             </div>
         `;
@@ -4197,11 +4332,15 @@ on("clearAIChat", "click", () => {
 
 on("aiConversationList", "click", async (event) => {
 
-    const button = event.target.closest("[data-conversation-id]");
+    const button = event.target.closest(
+        "[data-conversation-id]"
+    );
 
     if (!button) return;
 
-    await openAIConversation(button.dataset.conversationId);
+    await openAIConversation(
+        button.dataset.conversationId
+    );
 
 });
 
@@ -4212,9 +4351,13 @@ on("aiConversationList", "click", async (event) => {
 
 on("generateAIPractice", "click", async () => {
 
-    const topic = getAIElement("aiPracticeTopic")?.value.trim();
+    if (aiIsSending) return;
 
-    const type = getAIElement("aiPracticeType")?.value || "mcq";
+    const topic =
+        getAIElement("aiPracticeTopic")?.value.trim();
+
+    const type =
+        getAIElement("aiPracticeType")?.value || "mcq";
 
     const difficulty =
         getAIElement("aiPracticeDifficulty")?.value || "medium";
@@ -4228,36 +4371,60 @@ on("generateAIPractice", "click", async () => {
         safeAlert("Enter a topic first.");
 
         return;
+
     }
 
+    const questionCount = Math.min(
+        Math.max(count, 1),
+        20
+    );
+
     const prompt = `
-Generate ${Math.min(Math.max(count, 1), 20)} ${type} practice questions
+You are LearnSphere AI, an experienced university tutor.
+
+Generate exactly ${questionCount} ${type} practice questions
 about "${topic}".
 
 Difficulty: ${difficulty}.
 
-For each question include:
+For every question include:
+
 1. The question.
-2. Four options labelled A, B, C and D.
+2. Four options labelled A, B, C and D (for MCQ).
 3. The correct answer.
 4. A short explanation.
 
+Number every question clearly.
+
+Put the correct answer and explanation immediately after
+each question.
+
 Make the questions suitable for university students.
+
+Do not include an introduction or unnecessary closing remarks.
 `;
 
-    const container = getAIElement("aiMessages");
-
-    if (container) {
-
-        container.innerHTML = "";
-
-    }
-
+    // Start a fresh quiz conversation.
     aiConversationId = null;
 
     aiChatHistory = [];
 
     aiStudyMode = "quiz";
+
+    document.querySelectorAll(".ai-study-mode-btn").forEach((button) => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.mode === "quiz"
+        );
+
+    });
+
+    const container = getAIElement("aiMessages");
+
+    if (container) {
+        container.innerHTML = "";
+    }
 
     await sendAIMessage(prompt);
 
@@ -4273,7 +4440,6 @@ async function initializeLearnSphereAI() {
     await loadAIConversations();
 
 }
-
 
 /* ============================================================
    PART 4B: PROFILE
