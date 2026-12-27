@@ -4901,7 +4901,7 @@ async function saveBankQuestion(event) {
 
     try {
 
-        const button = $("saveBankQuestionBtn");
+        
 
         if (button) {
 
@@ -4915,7 +4915,7 @@ async function saveBankQuestion(event) {
         if (activeBankQuestionId) {
 
             await updateDoc(
-
+const button = $("saveBankQuestionBtn");
                 doc(db, collectionName, activeBankQuestionId),
 
                 questionData
