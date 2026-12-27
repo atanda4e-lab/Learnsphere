@@ -2110,3 +2110,6 @@ tr:hover td {
 /* =========================================================
    END OF LEARNSPHERE ADMIN DASHBOARD CSS
 ========================================================= */
+.hidden {
+    display: none !important;
+}

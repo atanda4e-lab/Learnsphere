@@ -351,31 +351,37 @@ onAuthStateChanged(auth, async user => {
         }
 
 
-        await refreshData();
+        console.log("ADMIN DATA LOADING STARTED");
+
+await refreshData();
+
+console.log("ADMIN DATA LOADING COMPLETED");
+
+$("adminArea")?.classList.remove("hidden");
+
+console.log("ADMIN DASHBOARD DISPLAYED");
+
+hideLoading();
+
+showPage("overview");
 
 
-        $("adminArea")?.classList.remove("hidden");
+} catch (error) {
 
-        hideLoading();
+    console.error("Admin authentication failed:", error);
 
-        showPage("overview");
+    console.error("ERROR DETAILS:", error.message);
 
+    hideLoading();
 
-    } catch (error) {
+    alert(
+        "Unable to load the admin dashboard. " +
+        "Check your internet connection and Firebase permissions."
+    );
 
-        console.error("Admin authentication failed:", error);
-
-        hideLoading();
-
-        alert(
-            "Unable to load the admin dashboard. " +
-            "Check your internet connection and Firebase permissions."
-        );
-
-    }
+}
 
 });
-
 
 // ======================================================
 // 6. SIDEBAR AND EVENT LISTENERS
@@ -4901,7 +4907,7 @@ async function saveBankQuestion(event) {
 
     try {
 
-        
+        const button = $("saveBankQuestionBtn");
 
         if (button) {
 
@@ -4915,7 +4921,7 @@ async function saveBankQuestion(event) {
         if (activeBankQuestionId) {
 
             await updateDoc(
-const button = $("saveBankQuestionBtn");
+
                 doc(db, collectionName, activeBankQuestionId),
 
                 questionData
