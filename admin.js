@@ -5009,7 +5009,9 @@ function clearBankQuestionForm() {
 }
 
 
-// RENDER QUESTIONS
+// ======================================================
+// RENDER QUESTIONS — ADMIN QUESTION BANK
+// ======================================================
 
 function renderBankQuestions() {
 
@@ -5034,6 +5036,8 @@ function renderBankQuestions() {
     ];
 
 
+    // FILTER BY CATEGORY
+
     if (category) {
 
         questions = questions.filter(item =>
@@ -5044,6 +5048,8 @@ function renderBankQuestions() {
 
     }
 
+
+    // FILTER BY COURSE
 
     if (courseId) {
 
@@ -5056,20 +5062,18 @@ function renderBankQuestions() {
     }
 
 
+    // SEARCH QUESTIONS
+
     if (search) {
 
         questions = questions.filter(item =>
 
             String(item.question || "")
-
                 .toLowerCase()
-
                 .includes(search) ||
 
             String(item.courseTitle || "")
-
                 .toLowerCase()
-
                 .includes(search)
 
         );
@@ -5077,13 +5081,24 @@ function renderBankQuestions() {
     }
 
 
+    // EMPTY STATE
+
     if (!questions.length) {
 
         container.innerHTML = `
 
-            <div class="admin-card">
+            <div class="admin-card question-empty-state">
 
-                <p>No questions found.</p>
+                <div class="question-empty-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+
+                <h3>No Questions Found</h3>
+
+                <p>
+                    Questions matching your search
+                    will appear here.
+                </p>
 
             </div>
 
@@ -5094,97 +5109,167 @@ function renderBankQuestions() {
     }
 
 
+    // RENDER QUESTION CARDS
+
     container.innerHTML = questions.map(item => `
 
-        <div class="admin-card">
+        <div class="admin-card bank-question-card">
 
-            <h4>${escapeHTML(item.courseTitle || "Unknown Course")}</h4>
+            <div class="bank-question-top">
 
-            <p>
+                <span class="bank-question-badge ${item.category === "past" ? "past-badge" : "practice-badge"}">
 
-                <strong>Category:</strong>
+                    ${item.category === "past"
+                        ? "Past Question"
+                        : "Practice Question"}
 
-                ${item.category === "past"
+                </span>
 
-                    ? "Past Examination Question"
+                <span class="bank-question-difficulty">
 
-                    : "Practice Question"}
+                    ${escapeHTML(item.difficulty || "medium")}
 
-            </p>
+                </span>
 
-            <p>
+            </div>
 
-                <strong>Question:</strong>
 
-                ${escapeHTML(item.question)}
+            <div class="bank-question-course">
 
-            </p>
+                <h3>
+                    ${escapeHTML(item.courseTitle || "Unknown Course")}
+                </h3>
 
-            <p>
+                <span class="bank-question-type">
 
-                <strong>Type:</strong>
+                    ${(item.type || "mcq").toUpperCase()}
 
-                ${escapeHTML(item.type || "mcq")}
+                </span>
 
-            </p>
+            </div>
+
+
+            <div class="bank-question-content">
+
+                <span class="bank-section-label">
+                    QUESTION
+                </span>
+
+                <p>
+                    ${escapeHTML(item.question || "No question provided")}
+                </p>
+
+            </div>
+
 
             ${item.category === "past" ? `
 
-                <p>
+                <div class="bank-question-meta">
 
-                    <strong>Session:</strong>
+                    <div>
 
-                    ${escapeHTML(item.session)}
+                        <span>SESSION</span>
 
-                </p>
+                        <strong>
+                            ${escapeHTML(item.session || "Not specified")}
+                        </strong>
 
-                <p>
+                    </div>
 
-                    <strong>Semester:</strong>
+                    <div>
 
-                    ${escapeHTML(item.semester)}
+                        <span>SEMESTER</span>
 
-                </p>
+                        <strong>
+                            ${escapeHTML(item.semester || "Not specified")}
+                        </strong>
+
+                    </div>
+
+                </div>
 
             ` : ""}
 
-            <p>
-
-                <strong>Difficulty:</strong>
-
-                ${escapeHTML(item.difficulty || "medium")}
-
-            </p>
 
             ${item.type === "mcq" ? `
 
-                <p>A: ${escapeHTML(item.options?.A)}</p>
+                <div class="bank-question-options">
 
-                <p>B: ${escapeHTML(item.options?.B)}</p>
+                    <span class="bank-section-label">
+                        ANSWER OPTIONS
+                    </span>
 
-                <p>C: ${escapeHTML(item.options?.C)}</p>
+                    <div class="bank-option">
 
-                <p>D: ${escapeHTML(item.options?.D)}</p>
+                        <span>A</span>
 
-                <p>
+                        <p>
+                            ${escapeHTML(item.options?.A || "Not provided")}
+                        </p>
 
-                    <strong>Correct Answer:</strong>
+                    </div>
 
-                    ${escapeHTML(item.correctAnswer)}
+                    <div class="bank-option">
 
-                </p>
+                        <span>B</span>
+
+                        <p>
+                            ${escapeHTML(item.options?.B || "Not provided")}
+                        </p>
+
+                    </div>
+
+                    <div class="bank-option">
+
+                        <span>C</span>
+
+                        <p>
+                            ${escapeHTML(item.options?.C || "Not provided")}
+                        </p>
+
+                    </div>
+
+                    <div class="bank-option">
+
+                        <span>D</span>
+
+                        <p>
+                            ${escapeHTML(item.options?.D || "Not provided")}
+                        </p>
+
+                    </div>
+
+                    <div class="bank-correct-answer">
+
+                        <i class="fas fa-check-circle"></i>
+
+                        Correct Answer:
+
+                        <strong>
+                            ${escapeHTML(item.correctAnswer || "Not specified")}
+                        </strong>
+
+                    </div>
+
+                </div>
 
             ` : ""}
 
-            <p>
 
-                <strong>Answer / Explanation:</strong>
+            <div class="bank-question-explanation">
 
-                ${escapeHTML(item.explanation || "Not provided")}
+                <span class="bank-section-label">
+                    ANSWER / EXPLANATION
+                </span>
 
-            </p>
+                <p>
+                    ${escapeHTML(item.explanation || "No explanation provided")}
+                </p>
 
-            <div class="card-actions">
+            </div>
+
+
+            <div class="bank-question-actions">
 
                 <button
 
@@ -5197,6 +5282,8 @@ function renderBankQuestions() {
                     data-id="${escapeHTML(item.id)}"
 
                     data-category="${escapeHTML(item.category)}">
+
+                    <i class="fas fa-pen"></i>
 
                     Edit
 
@@ -5215,6 +5302,8 @@ function renderBankQuestions() {
 
                     data-category="${escapeHTML(item.category)}">
 
+                    <i class="fas fa-trash"></i>
+
                     Delete
 
                 </button>
@@ -5226,8 +5315,6 @@ function renderBankQuestions() {
     `).join("");
 
 }
-
-
 // EDIT QUESTION
 
 function editBankQuestion(id, category) {

@@ -367,6 +367,9 @@ registerForm.addEventListener("submit", async (event) => {
         );
 
         const user = userCredential.user;
+        const studentId = "LS-" +
+    new Date().getFullYear() + "-" +
+    Math.random().toString(36).substring(2, 8).toUpperCase();
 
 
         await setDoc(doc(db, "students", user.uid), {
@@ -472,6 +475,23 @@ loginForm.addEventListener("submit", async (event) => {
             return;
 
         }
+        // ASSIGN STUDENT ID TO EXISTING STUDENTS
+
+const studentData = studentSnapshot.data();
+
+if (!studentData.studentId) {
+
+    const studentId = "LS-" +
+        new Date().getFullYear() + "-" +
+        Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    await setDoc(studentRef, {
+
+        studentId: studentId
+
+    }, { merge: true });
+
+}
 
 
         window.location.href = "student-dashboard.html";
@@ -594,6 +614,7 @@ instructorRegisterForm.addEventListener("submit", async (event) => {
             {
 
                 uid: createdUser.uid,
+                studentId: studentId,
 
                 fullName: fullName,
 

@@ -565,6 +565,11 @@ function loadStudentInformation() {
     );
 
     setText(
+        "profileStudentId",
+        currentStudent.studentId || "Not assigned"
+    );
+
+    setText(
         "profileDepartment",
         currentStudent.department || "Not provided"
     );
@@ -1802,6 +1807,7 @@ document.querySelectorAll(
 ============================================================ */
 
 async function markNotificationAsRead(notificationId) {
+
     const notification = studentNotifications.find(
         item => String(item.id) === String(notificationId)
     );
@@ -1809,13 +1815,12 @@ async function markNotificationAsRead(notificationId) {
     if (!notification || isNotificationRead(notification)) return;
 
     try {
+
         await updateDoc(
             doc(db, "notifications", notificationId),
             {
                 read: true,
-                isRead: true,
-                status: "read",
-                readAt: serverTimestamp()
+                isRead: true
             }
         );
 
@@ -1826,16 +1831,18 @@ async function markNotificationAsRead(notificationId) {
         displayNotifications();
 
     } catch (error) {
+
         console.error(
             "Mark notification read error:",
             error
         );
 
+        console.error("Error code:", error.code);
+        console.error("Error message:", error.message);
+
         safeAlert("Unable to update this notification.");
     }
 }
-
-
 /* ============================================================
    19. MARK ALL NOTIFICATIONS AS READ
 ============================================================ */
@@ -1855,12 +1862,10 @@ on("notificationPageMarkAllBtn", "click", async () => {
             unread.map(item =>
                 updateDoc(
                     doc(db, "notifications", item.id),
-                    {
-                        read: true,
-                        isRead: true,
-                        status: "read",
-                        readAt: serverTimestamp()
-                    }
+                   {
+    read: true,
+    isRead: true
+}
                 )
             )
         );
