@@ -3313,13 +3313,8 @@ on("confirmPastQuestionSetup", "click", () => {
 
 });
 /* ============================================================
-   43. RENDER PAST QUESTION
-   MCQ, THEORY AND MIXED EXAMINATIONS
-============================================================ */
-
-
-/* ============================================================
    MAIN QUESTION RENDERER
+   IMPROVED MCQ AND THEORY DISPLAY
 ============================================================ */
 
 function renderPastQuestion() {
@@ -3331,7 +3326,6 @@ function renderPastQuestion() {
     const question = currentPastQuestions[currentPastQuestionIndex];
 
     const questionNumber = currentPastQuestionIndex + 1;
-
     const totalQuestions = currentPastQuestions.length;
 
     const questionType = String(
@@ -3355,30 +3349,38 @@ function renderPastQuestion() {
         progressBar.style.width = `${progress}%`;
     }
 
-    if (isTheory) {
+    const questionText = escapeHTML(
+        question.question || ""
+    );
 
-        const savedAnswer =
-            pastQuestionAnswers[currentPastQuestionIndex] || "";
+    const savedAnswer =
+        pastQuestionAnswers[currentPastQuestionIndex] || "";
+
+    const questionHeader = `
+        <div class="theory-question-header">
+
+            <h3>Question ${questionNumber}</h3>
+
+            <span class="question-type-badge">
+                ${isTheory ? "THEORY" : "MCQ"}
+            </span>
+
+        </div>
+    `;
+
+    if (isTheory) {
 
         container.innerHTML = `
 
             <div class="question-card theory-question-card">
 
-                <div class="theory-question-header">
-
-                    <h3>Question ${questionNumber}</h3>
-
-                    <span class="question-type-badge">
-                        THEORY
-                    </span>
-
-                </div>
+                ${questionHeader}
 
                 <div class="theory-question-content">
 
-                    <pre class="theory-question-text">${escapeHTML(
-                        question.question || ""
-                    )}</pre>
+                    <div class="theory-question-text">
+                        ${questionText}
+                    </div>
 
                 </div>
 
@@ -3402,8 +3404,7 @@ function renderPastQuestion() {
 
     } else {
 
-        const selected =
-            pastQuestionAnswers[currentPastQuestionIndex] || "";
+        const selected = savedAnswer;
 
         const options = Array.isArray(question.options)
             ? question.options
@@ -3413,19 +3414,11 @@ function renderPastQuestion() {
 
             <div class="question-card">
 
-                <div class="theory-question-header">
+                ${questionHeader}
 
-                    <h3>Question ${questionNumber}</h3>
-
-                    <span class="question-type-badge">
-                        MCQ
-                    </span>
-
+                <div class="question-display-text">
+                    ${questionText}
                 </div>
-
-                <p>
-                    ${escapeHTML(question.question || "")}
-                </p>
 
                 <div class="question-options">
 
@@ -3442,7 +3435,7 @@ function renderPastQuestion() {
                             >
 
                             <span>
-                                ${escapeHTML(option.key)}.
+                                <strong>${escapeHTML(option.key)}.</strong>
                                 ${escapeHTML(option.value)}
                             </span>
 
@@ -3461,83 +3454,40 @@ function renderPastQuestion() {
     onPastQuestionNavigation();
 
 }
-
-
 /* ============================================================
-   THEORY ANSWER INPUT
-============================================================ */
-
-document.addEventListener("input", event => {
-
-    if (event.target.id !== "theoryPastQuestionAnswer") return;
-
-    pastQuestionAnswers[currentPastQuestionIndex] =
-        event.target.value;
-
-});
-
-
-/* ============================================================
-   MCQ ANSWER INPUT
-============================================================ */
-
-document.addEventListener("change", event => {
-
-    if (event.target.name !== "pastQuestionAnswer") return;
-
-    pastQuestionAnswers[currentPastQuestionIndex] =
-        event.target.value;
-
-});
-
-
-/* ============================================================
-   QUESTION NAVIGATION
+   PAST QUESTION NAVIGATION CONTROLLER
 ============================================================ */
 
 function onPastQuestionNavigation() {
 
-    const previous = $("pastQuestionPrevious");
+    const previousBtn = $("pastQuestionPrevious");
+    const nextBtn = $("pastQuestionNext");
+    const submitBtn = $("submitPastQuestionAttempt");
 
-    const next = $("pastQuestionNext");
+    if (!previousBtn || !nextBtn || !submitBtn) return;
 
-    const submit = $("submitPastQuestionAttempt");
+    const current = currentPastQuestionIndex;
+    const total = currentPastQuestions.length;
+    const lastQuestion = current === total - 1;
 
-    if (previous) {
+    // Previous button
+    previousBtn.hidden = current === 0;
+    previousBtn.style.display =
+        current === 0 ? "none" : "inline-flex";
 
-        previous.style.display = "inline-flex";
+    // Next button
+    nextBtn.hidden = lastQuestion || pastQuestionSubmitted;
+    nextBtn.style.display =
+        lastQuestion || pastQuestionSubmitted
+            ? "none"
+            : "inline-flex";
 
-        previous.disabled =
-            currentPastQuestionIndex === 0 ||
-            pastQuestionSubmitted;
-
-    }
-
-    if (next) {
-
-        next.style.display = "inline-flex";
-
-        next.disabled =
-            currentPastQuestionIndex ===
-            currentPastQuestions.length - 1 ||
-            pastQuestionSubmitted;
-
-    }
-
-    if (submit) {
-
-        submit.style.display =
-            currentPastQuestionIndex ===
-            currentPastQuestions.length - 1
-                ? "inline-flex"
-                : "none";
-
-        submit.hidden =
-            currentPastQuestionIndex !==
-            currentPastQuestions.length - 1 ||
-            pastQuestionSubmitted;
-
-    }
+    // Submit button
+    submitBtn.hidden = !lastQuestion || pastQuestionSubmitted;
+    submitBtn.style.display =
+        lastQuestion && !pastQuestionSubmitted
+            ? "inline-flex"
+            : "none";
 
 }
 
@@ -3548,16 +3498,11 @@ function onPastQuestionNavigation() {
 
 on("pastQuestionPrevious", "click", () => {
 
-    if (
-        currentPastQuestionIndex > 0 &&
-        !pastQuestionSubmitted
-    ) {
+    if (currentPastQuestionIndex <= 0) return;
 
-        currentPastQuestionIndex--;
+    currentPastQuestionIndex--;
 
-        renderPastQuestion();
-
-    }
+    renderPastQuestion();
 
 });
 
@@ -3569,35 +3514,39 @@ on("pastQuestionPrevious", "click", () => {
 on("pastQuestionNext", "click", () => {
 
     if (
-        currentPastQuestionIndex <
-            currentPastQuestions.length - 1 &&
-        !pastQuestionSubmitted
-    ) {
+        currentPastQuestionIndex >=
+        currentPastQuestions.length - 1
+    ) return;
 
-        currentPastQuestionIndex++;
+    currentPastQuestionIndex++;
 
-        renderPastQuestion();
-
-    }
+    renderPastQuestion();
 
 });
 
 
 /* ============================================================
-   CLOSE EXAMINATION
+   CLOSE PAST QUESTION EXAMINATION
 ============================================================ */
 
 on("closePastQuestionAttempt", "click", () => {
 
-    const attemptArea = $("pastQuestionAttempt");
+    const confirmed = window.confirm(
+        "Are you sure you want to close this examination? Your current answers will be lost."
+    );
 
-    if (attemptArea) {
+    if (!confirmed) return;
 
-        attemptArea.hidden = true;
+    $("pastQuestionAttempt")?.setAttribute("hidden", "");
 
-        attemptArea.classList.add("hidden");
+    $("pastQuestionSetup")?.setAttribute("hidden", "");
 
-    }
+    currentPastQuestions = [];
+    currentPastQuestionIndex = 0;
+    pastQuestionAnswers = {};
+    pastQuestionSubmitted = false;
+
+    selectedPastQuestionGroup = null;
 
 });
 /* ============================================================
@@ -3740,6 +3689,7 @@ on("submitPastQuestionAttempt", "click", () => {
 
 /* ============================================================
    REVIEW ANSWERS
+   CLEAN AND WELL-SPACED REVIEW LAYOUT
 ============================================================ */
 
 function renderPastQuestionReview() {
@@ -3765,125 +3715,132 @@ function renderPastQuestionReview() {
                 question.explanation || ""
             ).trim();
 
-            // THEORY REVIEW
-            if (isTheory) {
-
-                return `
-
-                    <article class="question-review-card theory-review-card">
-
-                        <span class="question-type-badge">
-                            THEORY
-                        </span>
-
-                        <h4>
-                            Question ${index + 1}
-                        </h4>
-
-                        <p>
-                            ${escapeHTML(question.question || "")}
-                        </p>
-
-                        <h4>Your Answer</h4>
-
-                        <div class="theory-student-answer">
-
-                            <pre>${escapeHTML(
-                                studentAnswer || "No answer submitted."
-                            )}</pre>
-
-                        </div>
-
-                        <h4>Model Answer / Worked Solution</h4>
-
-                        <div class="theory-worked-solution">
-
-                            <pre>${escapeHTML(
-                                explanation || "No model answer provided."
-                            )}</pre>
-
-                        </div>
-
-                        <p>
-                            <strong>Assessment:</strong>
-                            Theory answers require manual assessment.
-                        </p>
-
-                    </article>
-
-                `;
-
-            }
-
-            // MCQ REVIEW
             const isCorrect =
                 studentAnswer.toLowerCase() ===
                 correctAnswer.toLowerCase();
 
-            return `
+            // THEORY REVIEW
+            if (isTheory) {
 
+                return `
+                    <article class="question-review-card theory-review-card">
+
+                        <div class="review-card-header">
+                            <h3>Question ${index + 1}</h3>
+                            <span class="question-type-badge">
+                                THEORY
+                            </span>
+                        </div>
+
+                        <div class="review-question-section">
+                            <span class="review-section-label">
+                                QUESTION
+                            </span>
+
+                            <div class="review-question-text">
+                                ${escapeHTML(question.question || "")}
+                            </div>
+                        </div>
+
+                        <div class="review-answer-section student-review-answer">
+
+                            <h4>Your Answer</h4>
+
+                            <div class="review-answer-content">
+                                ${escapeHTML(
+                                    studentAnswer || "No answer submitted."
+                                )}
+                            </div>
+
+                        </div>
+
+                        <div class="review-answer-section model-review-answer">
+
+                            <h4>Model Answer / Worked Solution</h4>
+
+                            <div class="review-answer-content">
+                                ${escapeHTML(
+                                    explanation || "No model answer provided."
+                                )}
+                            </div>
+
+                        </div>
+
+                        <div class="review-assessment">
+                            <strong>Assessment:</strong>
+                            Theory answers require manual assessment.
+                        </div>
+
+                    </article>
+                `;
+            }
+
+            // MCQ REVIEW
+            return `
                 <article class="question-review-card">
 
-                    <span class="question-type-badge">
-                        MCQ
-                    </span>
+                    <div class="review-card-header">
+                        <h3>Question ${index + 1}</h3>
 
-                    <h4>
-                        Question ${index + 1}
-                    </h4>
+                        <span class="question-type-badge">
+                            MCQ
+                        </span>
+                    </div>
 
-                    <p>
-                        ${escapeHTML(question.question || "")}
-                    </p>
+                    <div class="review-question-section">
+                        <span class="review-section-label">
+                            QUESTION
+                        </span>
 
-                    <p>
-                        Your Answer:
-                        <strong>
+                        <div class="review-question-text">
+                            ${escapeHTML(question.question || "")}
+                        </div>
+                    </div>
+
+                    <div class="review-answer-section student-review-answer">
+                        <h4>Your Answer</h4>
+
+                        <div class="review-answer-content">
                             ${escapeHTML(
                                 studentAnswer || "Not answered"
                             )}
-                        </strong>
-                    </p>
+                        </div>
+                    </div>
 
-                    <p>
-                        Correct Answer:
-                        <strong>
+                    <div class="review-answer-section model-review-answer">
+                        <h4>Correct Answer</h4>
+
+                        <div class="review-answer-content">
                             ${escapeHTML(
                                 correctAnswer || "Not provided"
                             )}
-                        </strong>
-                    </p>
+                        </div>
+                    </div>
 
-                    <strong>
-                        ${
-                            isCorrect
-                                ? "Correct"
-                                : "Incorrect"
-                        }
-                    </strong>
+                    <div class="review-status ${isCorrect ? "review-correct" : "review-incorrect"}">
+                        ${isCorrect ? "✓ Correct Answer" : "✕ Incorrect Answer"}
+                    </div>
 
                     ${
                         explanation
                             ? `
-                                <p>
-                                    Explanation:
-                                    ${escapeHTML(explanation)}
-                                </p>
+                                <div class="review-explanation">
+                                    <h4>Explanation</h4>
+                                    <div class="review-answer-content">
+                                        ${escapeHTML(explanation)}
+                                    </div>
+                                </div>
                             `
                             : ""
                     }
 
                 </article>
-
             `;
 
         }
-
     ).join("");
 
 }
-
-
 /* ============================================================
    REVIEW BUTTON
 ============================================================ */
