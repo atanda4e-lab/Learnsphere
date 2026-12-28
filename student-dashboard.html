@@ -1170,6 +1170,101 @@
 
                 </div>
 
+                <!-- PAST QUESTION SETUP -->
+
+<div
+    id="pastQuestionSetup"
+    class="content-card past-question-setup"
+    hidden>
+
+    <h2>Set Up Your Examination</h2>
+
+    <p>
+        Choose how many questions you want to answer.
+    </p>
+
+    <div class="question-filter-grid">
+
+        <div class="form-group">
+
+            <label for="pastQuestionAmount">
+                Number of Questions
+            </label>
+
+            <select id="pastQuestionAmount">
+
+                <option value="10">10 Questions</option>
+                <option value="20">20 Questions</option>
+                <option value="30">30 Questions</option>
+                <option value="all">All Available</option>
+                <option value="custom">Custom Number</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="pastQuestionCustomAmount">
+                Custom Number
+            </label>
+
+            <input
+                type="number"
+                id="pastQuestionCustomAmount"
+                min="1"
+                placeholder="Enter number"
+                disabled>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="pastQuestionMode">
+                Examination Type
+            </label>
+
+            <select id="pastQuestionMode">
+
+                <option value="all">All Types</option>
+                <option value="mcq">MCQ Only</option>
+                <option value="theory">Theory Only</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <p id="pastQuestionAvailableCount">
+        Available questions: 0
+    </p>
+
+    <div class="study-plan-actions">
+
+        <button
+            type="button"
+            id="confirmPastQuestionSetup"
+            class="primary-button">
+
+            <i class="fas fa-play"></i>
+            Begin Examination
+
+        </button>
+
+        <button
+            type="button"
+            id="cancelPastQuestionSetup"
+            class="secondary-button">
+
+            Cancel
+
+        </button>
+
+    </div>
+
+</div>
+
 
                 <!-- PAST QUESTION ATTEMPT -->
 

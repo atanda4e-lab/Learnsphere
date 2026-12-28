@@ -19,6 +19,7 @@ import {
     where,
     getDocs,
     addDoc,
+    setDoc,
     updateDoc,
     deleteDoc,
     serverTimestamp
@@ -62,6 +63,7 @@ let currentPastQuestionIndex = 0;
 let pastQuestionAnswers = {};
 let pastQuestionSubmitted = false;
 let currentPastQuestionIsTheory = false;
+let selectedPastQuestionGroup = null;
 
 let activeAIStudyMode = "explain";
 let aiConversationHistory = [];
@@ -2810,10 +2812,125 @@ function populatePastQuestionCourseFilter() {
     }
 }
 /* ============================================================
+   39.5 GROUP PAST QUESTIONS
+============================================================ */
+
+function getGroupedPastQuestions() {
+
+    const groups = {};
+
+    studentPastQuestions.forEach(question => {
+
+        const courseId = question.courseId || "";
+
+        const session =
+            question.session || question.year || "Unknown Session";
+
+        const semester =
+            question.semester || "Unknown Semester";
+
+        const groupKey = [courseId, session, semester]
+    .join("_")
+    .replaceAll("/", "-");
+
+        if (!groups[groupKey]) {
+
+            groups[groupKey] = {
+                id: groupKey,
+                courseId,
+                courseTitle: question.courseTitle || "",
+                session,
+                semester,
+                questions: [],
+                createdAt: question.createdAt
+            };
+
+        }
+
+        groups[groupKey].questions.push(question);
+
+    });
+
+    return Object.values(groups).map(group => {
+
+        const types = [
+            ...new Set(
+                group.questions.map(question =>
+                    String(question.type || "mcq").toLowerCase()
+                )
+            )
+        ];
+
+        group.type = types.length > 1
+            ? "mixed"
+            : types[0];
+
+        return group;
+
+    });
+
+}
+/* ============================================================
+   UPDATE PAST QUESTION SETUP COUNT
+============================================================ */
+
+function updatePastQuestionSetupCount() {
+
+    if (!selectedPastQuestionGroup) return;
+
+    const mode = $("pastQuestionMode")?.value || "all";
+
+    let questions = selectedPastQuestionGroup.questions;
+
+    if (mode !== "all") {
+        questions = questions.filter(question =>
+            String(question.type || "mcq").toLowerCase() === mode
+        );
+    }
+
+    setText(
+        "pastQuestionAvailableCount",
+        `Available questions: ${questions.length}`
+    );
+
+}
+/* UPDATE QUESTION COUNT WHEN EXAM TYPE CHANGES */
+
+on("pastQuestionMode", "change", () => {
+    updatePastQuestionSetupCount();
+});
+/* CUSTOM QUESTION AMOUNT CONTROL */
+
+on("pastQuestionAmount", "change", () => {
+
+    const customInput = $("pastQuestionCustomAmount");
+
+    if (!customInput) return;
+
+    const isCustom = $("pastQuestionAmount").value === "custom";
+
+    customInput.disabled = !isCustom;
+
+    if (!isCustom) {
+        customInput.value = "";
+    }
+
+});
+/* CANCEL PAST QUESTION SETUP */
+
+on("cancelPastQuestionSetup", "click", () => {
+
+    $("pastQuestionSetup")?.setAttribute("hidden", "");
+
+    selectedPastQuestionGroup = null;
+
+});
+/* ============================================================
    40. DISPLAY PAST QUESTION LIBRARY
 ============================================================ */
 
 function displayPastQuestionLibrary() {
+
     const list = $("pastQuestionList");
 
     if (!list) return;
@@ -2831,24 +2948,27 @@ function displayPastQuestionLibrary() {
     const type =
         $("pastQuestionTypeFilter")?.value || "";
 
-    const filtered = studentPastQuestions.filter(question => {
+    // Get grouped examinations
+    const groupedQuestions = getGroupedPastQuestions();
+
+    // Apply filters
+    const filtered = groupedQuestions.filter(group => {
+
         const matchesSearch =
-            normalizeText(question.courseTitle).includes(search) ||
-            normalizeText(question.title).includes(search) ||
-            normalizeText(question.question).includes(search);
+            normalizeText(group.courseTitle).includes(search) ||
+            normalizeText(group.session).includes(search) ||
+            group.questions.some(question =>
+                normalizeText(question.question).includes(search)
+            );
 
         const matchesCourse =
-            !courseId || question.courseId === courseId;
-
-        const questionYear = String(
-            question.year || question.session || ""
-        );
+            !courseId || group.courseId === courseId;
 
         const matchesYear =
-            !year || questionYear.includes(year);
+            !year || String(group.session).includes(year);
 
         const matchesType =
-            !type || question.type === type;
+            !type || group.type === type;
 
         return (
             matchesSearch &&
@@ -2856,85 +2976,92 @@ function displayPastQuestionLibrary() {
             matchesYear &&
             matchesType
         );
+
     });
 
     setText("pastQuestionCount", filtered.length);
 
     if (!filtered.length) {
+
         list.innerHTML = displayEmptyState(
             "No past questions found. Try changing your filters.",
             "fa-solid fa-file-circle-question"
         );
 
         return;
+
     }
 
-    list.innerHTML = filtered.map(question => `
+    // Display examination cards
+    list.innerHTML = filtered.map(group => `
+
         <article class="past-question-card">
+
+            <div class="past-question-card-header">
+
+                <span class="page-tag">
+                    ${escapeHTML(group.type.toUpperCase())}
+                </span>
+
+                <span>
+                    ${escapeHTML(group.session)}
+                </span>
+
+            </div>
 
             <h3>
                 ${escapeHTML(
-                    question.courseTitle ||
-                    getCourseById(question.courseId)?.title ||
+                    group.courseTitle ||
+                    getCourseById(group.courseId)?.title ||
                     "Past Question"
                 )}
             </h3>
 
             <p>
-                ${escapeHTML(
-                    question.title ||
-                    question.examTitle ||
-                    "Past Examination Questions"
-                )}
+                ${escapeHTML(group.semester)}
+                Semester Examination
             </p>
 
             <div class="past-question-meta">
 
                 <span>
-                    Year:
-                    ${escapeHTML(question.year || question.session || "N/A")}
+                    <i class="fa-solid fa-file-lines"></i>
+                    ${group.questions.length} Questions Available
                 </span>
 
                 <span>
-                    Type:
-                    ${escapeHTML(question.type || "MCQ")}
-                </span>
-
-                <span>
-                    Questions:
-                    ${
-                        Array.isArray(question.questions)
-                            ? question.questions.length
-                            : 1
-                    }
+                    <i class="fa-solid fa-calendar"></i>
+                    ${escapeHTML(group.session)}
                 </span>
 
             </div>
 
-            <button
-                type="button"
-                data-start-past-question="${escapeHTML(question.id)}"
-            >
-                Start Practice
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
+            <div class="past-question-actions">
+
+                <button
+                    type="button"
+                    data-start-past-question="${escapeHTML(group.id)}"
+                >
+                    Start Practice
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <button
+                    type="button"
+                    class="secondary-button"
+                    data-view-answer-booklet="${escapeHTML(group.id)}"
+                >
+                    <i class="fa-solid fa-book-open"></i>
+                    Answer Booklet
+                </button>
+
+            </div>
 
         </article>
+
     `).join("");
+
 }
-
-
-[
-    "pastQuestionSearch",
-    "pastQuestionCourseFilter",
-    "pastQuestionYearFilter",
-    "pastQuestionTypeFilter"
-].forEach(id => {
-    on(id, "input", displayPastQuestionLibrary);
-    on(id, "change", displayPastQuestionLibrary);
-});
-
-
 /* ============================================================
    41. NORMALIZE QUESTION DATA
 ============================================================ */
@@ -2977,238 +3104,250 @@ function normalizeQuestion(question) {
 
 
 /* ============================================================
-42. START PAST QUESTION
-SUPPORTS MCQ AND THEORY EXAMINATIONS
+   42. START PAST QUESTION
+   SUPPORTS MCQ, THEORY AND MIXED EXAMINATIONS
 ============================================================ */
 
-function startPastQuestion(questionId) {
+function startPastQuestion(group, mode, amount) {
 
-const item = studentPastQuestions.find(
-    question => String(question.id) === String(questionId)
-);
+    if (!group || !Array.isArray(group.questions)) {
+        console.error("Invalid past question group.");
+        return;
+    }
 
-if (!item) {
-    console.error("Past question not found:", questionId);
-    return;
-}
+    // Filter by examination type
+    let questions = [...group.questions];
 
-// Detect question type
-const questionType = String(
-    item.questionType || item.type || "mcq"
-).toLowerCase();
+    if (mode !== "all") {
 
-const isTheory = questionType.includes("theory");
+        questions = questions.filter(question => {
 
-currentPastQuestionIsTheory = isTheory;
+            const type = String(
+                question.type || question.questionType || "mcq"
+            ).toLowerCase();
 
-// Prepare examination questions
-if (isTheory) {
+            return type === mode;
 
-    currentPastQuestions = [{
-        question: item.question || item.content || "",
-        explanation: item.explanation || "",
-        type: "theory"
-    }];
+        });
 
-} else {
+    }
 
-    const questions = Array.isArray(item.questions)
-        ? item.questions
-        : [item];
+    if (!questions.length) {
+        alert("No questions are available for this examination type.");
+        return;
+    }
 
-    currentPastQuestions = questions.map(normalizeQuestion);
+    // Select question quantity
+    if (amount !== "all") {
 
-}
+        questions = questions.slice(0, Number(amount));
 
-// Reset examination
-currentPastQuestionIndex = 0;
-pastQuestionAnswers = {};
-pastQuestionSubmitted = false;
+    }
 
-// Examination title
-setText(
-    "pastQuestionAttemptTitle",
-    item.title ||
-    item.courseTitle ||
-    item.courseName ||
-    "Past Question Examination"
-);
+    // Normalize selected questions
+    currentPastQuestions = questions.map(question => {
 
-// Open examination
-const attemptArea = $("pastQuestionAttempt");
+        const normalized = normalizeQuestion(question);
 
-if (attemptArea) {
-    attemptArea.hidden = false;
-    attemptArea.classList.remove("hidden");
-}
+        normalized.type = String(
+            question.type || question.questionType || "mcq"
+        ).toLowerCase();
 
-$("pastQuestionResult")?.classList.add("hidden");
-// Render correct examination format
-if (isTheory) {
-    renderTheoryPastQuestion();
-} else {
+        return normalized;
+
+    });
+
+    // Reset examination
+    currentPastQuestionIndex = 0;
+    pastQuestionAnswers = {};
+    pastQuestionSubmitted = false;
+
+    currentPastQuestionIsTheory =
+        currentPastQuestions.every(question => question.type === "theory");
+
+    // Set examination title
+    const courseTitle =
+        group.courseTitle ||
+        getCourseById(group.courseId)?.title ||
+        "Past Question";
+
+    setText(
+        "pastQuestionAttemptTitle",
+        `${courseTitle} - ${group.session}`
+    );
+
+    // Hide setup panel
+    $("pastQuestionSetup")?.setAttribute("hidden", "");
+
+    // Open examination
+    const attemptArea = $("pastQuestionAttempt");
+
+    if (attemptArea) {
+
+        attemptArea.hidden = false;
+        attemptArea.classList.remove("hidden");
+
+    }
+
+    // Reset result area
+    $("pastQuestionResult")?.classList.add("hidden");
+
+    // Render first question
     renderPastQuestion();
-}
 
 }
 
-/* START BUTTON EVENT - DIAGNOSTIC */
+
+/* ============================================================
+   START PAST QUESTION SETUP
+============================================================ */
 
 document.addEventListener("click", event => {
 
-const button = event.target.closest(
-    "[data-start-past-question]"
-);
+    const button = event.target.closest(
+        "[data-start-past-question]"
+    );
 
-if (!button) return;
+    if (!button) return;
 
-console.log("START BUTTON CLICKED");
+    const groupId = button.dataset.startPastQuestion;
 
-console.log(
-    "Question ID:",
-    button.dataset.startPastQuestion
-);
+    selectedPastQuestionGroup = getGroupedPastQuestions().find(
+        group => String(group.id) === String(groupId)
+    );
 
-console.log(
-    "Available Past Questions:",
-    studentPastQuestions
-);
+    if (!selectedPastQuestionGroup) {
 
-startPastQuestion(
-    button.dataset.startPastQuestion
-);
+        console.error("Past question group not found:", groupId);
+
+        return;
+
+    }
+
+    $("pastQuestionAmount").value = "10";
+
+    $("pastQuestionCustomAmount").value = "";
+
+    $("pastQuestionCustomAmount").disabled = true;
+
+    $("pastQuestionMode").value = "all";
+
+    $("pastQuestionAttempt")?.setAttribute("hidden", "");
+
+    $("pastQuestionSetup")?.removeAttribute("hidden");
+
+    updatePastQuestionSetupCount();
 
 });
 
 /* ============================================================
-43. RENDER PAST QUESTION
+   OPEN PAST QUESTION ANSWER BOOKLET
+============================================================ */
+
+document.addEventListener("click", event => {
+
+    const button = event.target.closest(
+        "[data-view-answer-booklet]"
+    );
+
+    if (!button) return;
+
+    const groupId = button.dataset.viewAnswerBooklet;
+
+    const group = getGroupedPastQuestions().find(
+        item => String(item.id) === String(groupId)
+    );
+
+    if (!group) {
+
+        console.error("Past question group not found:", groupId);
+
+        return;
+
+    }
+
+    renderPastQuestionAnswerBooklet(group);
+
+});
+/* ============================================================
+   BEGIN EXAMINATION
+============================================================ */
+
+on("confirmPastQuestionSetup", "click", () => {
+
+    if (!selectedPastQuestionGroup) {
+
+        alert("Please select a past question examination.");
+
+        return;
+
+    }
+
+    const amountOption = $("pastQuestionAmount").value;
+
+    const mode = $("pastQuestionMode").value;
+
+    let amount = amountOption;
+
+    if (amountOption === "custom") {
+
+        amount = Number(
+            $("pastQuestionCustomAmount").value
+        );
+
+        if (!Number.isInteger(amount) || amount < 1) {
+
+            alert("Please enter a valid question quantity.");
+
+            return;
+
+        }
+
+    }
+
+    startPastQuestion(
+        selectedPastQuestionGroup,
+        mode,
+        amount
+    );
+
+});
+/* ============================================================
+   43. RENDER PAST QUESTION
+   MCQ, THEORY AND MIXED EXAMINATIONS
 ============================================================ */
 
 
-/* THEORY EXAMINATION */
-
-function renderTheoryPastQuestion() {
-
-const container = $("pastQuestionContainer");
-
-if (!container || !currentPastQuestions.length) return;
-
-const question = currentPastQuestions[0];
-
-const savedAnswer = pastQuestionAnswers[0] || "";
-
-setText("pastQuestionProgress", "Complete Examination Paper");
-
-const progressBar = $("pastQuestionProgressBar");
-
-if (progressBar) {
-    progressBar.style.width = "100%";
-}
-
-container.innerHTML = `
-
-    <div class="question-card theory-question-card">
-
-        <div class="theory-question-header">
-
-            <h3>Examination Paper</h3>
-
-            <span class="question-type-badge">
-                THEORY
-            </span>
-
-        </div>
-
-        <div class="theory-question-content">
-
-            <pre class="theory-question-text">${escapeHTML(
-                question.question
-            )}</pre>
-
-        </div>
-
-        <div class="theory-answer-section">
-
-            <h3>Your Answers</h3>
-
-            <p>
-                Write your answers to the examination
-                questions in the space below.
-            </p>
-
-            <textarea
-                id="theoryPastQuestionAnswer"
-                class="theory-answer-input"
-                placeholder="Write your answers here..."
-                rows="15"
-                ${pastQuestionSubmitted ? "disabled" : ""}
-            >${escapeHTML(savedAnswer)}</textarea>
-
-        </div>
-
-    </div>
-
-`;
-
-// Theory examination uses one complete paper.
-const previous = $("pastQuestionPrevious");
-const next = $("pastQuestionNext");
-const submit = $("submitPastQuestionAttempt");
-
-if (previous) {
-    previous.style.display = "none";
-}
-
-if (next) {
-    next.style.display = "none";
-}
-
-if (submit) {
-    submit.hidden = pastQuestionSubmitted;
-
-    submit.style.display = pastQuestionSubmitted
-        ? "none"
-        : "inline-flex";
-}
-
-}
-
-
-/* SAVE THEORY ANSWER WHILE TYPING */
-
-document.addEventListener("input", event => {
-
-if (event.target.id !== "theoryPastQuestionAnswer") return;
-
-pastQuestionAnswers[0] = event.target.value;
-
-});
-
-
-/* MCQ EXAMINATION */
+/* ============================================================
+   MAIN QUESTION RENDERER
+============================================================ */
 
 function renderPastQuestion() {
 
-const container = $("pastQuestionContainer");
+    const container = $("pastQuestionContainer");
 
-if (!container || !currentPastQuestions.length) return;
+    if (!container || !currentPastQuestions.length) return;
 
-const question =
-    currentPastQuestions[currentPastQuestionIndex];
+    const question = currentPastQuestions[currentPastQuestionIndex];
 
-    const selected = pastQuestionAnswers[
-        currentPastQuestionIndex
-    ];
+    const questionNumber = currentPastQuestionIndex + 1;
+
+    const totalQuestions = currentPastQuestions.length;
+
+    const questionType = String(
+        question.type || "mcq"
+    ).toLowerCase();
+
+    const isTheory = questionType === "theory";
+
+    const progress = (
+        questionNumber / totalQuestions
+    ) * 100;
 
     setText(
         "pastQuestionProgress",
-        `Question ${currentPastQuestionIndex + 1} of ${currentPastQuestions.length}`
+        `Question ${questionNumber} of ${totalQuestions}`
     );
-
-    const progress = (
-        (currentPastQuestionIndex + 1) /
-        currentPastQuestions.length
-    ) * 100;
 
     const progressBar = $("pastQuestionProgressBar");
 
@@ -3216,26 +3355,81 @@ const question =
         progressBar.style.width = `${progress}%`;
     }
 
-    const options = Array.isArray(question.options)
-        ? question.options
-        : [];
+    if (isTheory) {
 
-    container.innerHTML = `
+        const savedAnswer =
+            pastQuestionAnswers[currentPastQuestionIndex] || "";
 
-        <div class="question-card">
+        container.innerHTML = `
 
-            <h3>
-                Question ${currentPastQuestionIndex + 1}
-            </h3>
+            <div class="question-card theory-question-card">
 
-            <p>
-                ${escapeHTML(question.question)}
-            </p>
+                <div class="theory-question-header">
 
-            <div class="question-options">
+                    <h3>Question ${questionNumber}</h3>
 
-                ${
-                    options.map(option => `
+                    <span class="question-type-badge">
+                        THEORY
+                    </span>
+
+                </div>
+
+                <div class="theory-question-content">
+
+                    <pre class="theory-question-text">${escapeHTML(
+                        question.question || ""
+                    )}</pre>
+
+                </div>
+
+                <div class="theory-answer-section">
+
+                    <h3>Your Answer</h3>
+
+                    <textarea
+                        id="theoryPastQuestionAnswer"
+                        class="theory-answer-input"
+                        placeholder="Write your answer here..."
+                        rows="12"
+                        ${pastQuestionSubmitted ? "disabled" : ""}
+                    >${escapeHTML(savedAnswer)}</textarea>
+
+                </div>
+
+            </div>
+
+        `;
+
+    } else {
+
+        const selected =
+            pastQuestionAnswers[currentPastQuestionIndex] || "";
+
+        const options = Array.isArray(question.options)
+            ? question.options
+            : [];
+
+        container.innerHTML = `
+
+            <div class="question-card">
+
+                <div class="theory-question-header">
+
+                    <h3>Question ${questionNumber}</h3>
+
+                    <span class="question-type-badge">
+                        MCQ
+                    </span>
+
+                </div>
+
+                <p>
+                    ${escapeHTML(question.question || "")}
+                </p>
+
+                <div class="question-options">
+
+                    ${options.map(option => `
 
                         <label class="question-option">
 
@@ -3254,26 +3448,59 @@ const question =
 
                         </label>
 
-                    `).join("")
-                }
+                    `).join("")}
+
+                </div>
 
             </div>
 
-        </div>
+        `;
 
-    `;
+    }
 
     onPastQuestionNavigation();
 
 }
 
 
-/* MCQ NAVIGATION */
+/* ============================================================
+   THEORY ANSWER INPUT
+============================================================ */
+
+document.addEventListener("input", event => {
+
+    if (event.target.id !== "theoryPastQuestionAnswer") return;
+
+    pastQuestionAnswers[currentPastQuestionIndex] =
+        event.target.value;
+
+});
+
+
+/* ============================================================
+   MCQ ANSWER INPUT
+============================================================ */
+
+document.addEventListener("change", event => {
+
+    if (event.target.name !== "pastQuestionAnswer") return;
+
+    pastQuestionAnswers[currentPastQuestionIndex] =
+        event.target.value;
+
+});
+
+
+/* ============================================================
+   QUESTION NAVIGATION
+============================================================ */
 
 function onPastQuestionNavigation() {
 
     const previous = $("pastQuestionPrevious");
+
     const next = $("pastQuestionNext");
+
     const submit = $("submitPastQuestionAttempt");
 
     if (previous) {
@@ -3305,31 +3532,25 @@ function onPastQuestionNavigation() {
                 ? "inline-flex"
                 : "none";
 
+        submit.hidden =
+            currentPastQuestionIndex !==
+            currentPastQuestions.length - 1 ||
+            pastQuestionSubmitted;
+
     }
 
 }
 
 
-/* SAVE MCQ ANSWERS */
-
-document.addEventListener("change", event => {
-
-    if (event.target.name !== "pastQuestionAnswer") return;
-
-    pastQuestionAnswers[currentPastQuestionIndex] =
-        event.target.value;
-
-});
-
-
-/* PREVIOUS QUESTION */
+/* ============================================================
+   PREVIOUS QUESTION
+============================================================ */
 
 on("pastQuestionPrevious", "click", () => {
 
     if (
         currentPastQuestionIndex > 0 &&
-        !pastQuestionSubmitted &&
-        !currentPastQuestionIsTheory
+        !pastQuestionSubmitted
     ) {
 
         currentPastQuestionIndex--;
@@ -3341,15 +3562,16 @@ on("pastQuestionPrevious", "click", () => {
 });
 
 
-/* NEXT QUESTION */
+/* ============================================================
+   NEXT QUESTION
+============================================================ */
 
 on("pastQuestionNext", "click", () => {
 
     if (
         currentPastQuestionIndex <
             currentPastQuestions.length - 1 &&
-        !pastQuestionSubmitted &&
-        !currentPastQuestionIsTheory
+        !pastQuestionSubmitted
     ) {
 
         currentPastQuestionIndex++;
@@ -3361,113 +3583,60 @@ on("pastQuestionNext", "click", () => {
 });
 
 
-/* CLOSE EXAMINATION */
+/* ============================================================
+   CLOSE EXAMINATION
+============================================================ */
+
 on("closePastQuestionAttempt", "click", () => {
 
     const attemptArea = $("pastQuestionAttempt");
 
     if (attemptArea) {
+
         attemptArea.hidden = true;
+
         attemptArea.classList.add("hidden");
+
     }
 
 });
-
 /* ============================================================
    44. SUBMIT PAST QUESTION
+   SUPPORTS MCQ, THEORY AND MIXED EXAMINATIONS
 ============================================================ */
 
 on("submitPastQuestionAttempt", "click", () => {
 
     if (pastQuestionSubmitted) return;
 
-    /* --------------------------------------------------------
-       THEORY SUBMISSION
-    -------------------------------------------------------- */
-
-    if (currentPastQuestionIsTheory) {
-
-        const answer = String(
-            pastQuestionAnswers[0] || ""
-        ).trim();
-
-        if (!answer) {
-
-            if (!window.confirm(
-                "You have not written any answers. Submit anyway?"
-            )) {
-                return;
-            }
-
-        }
-
-        pastQuestionSubmitted = true;
-
-        renderTheoryPastQuestion();
-
-        const result = $("pastQuestionResult");
-
-        if (result) {
-
-            result.classList.remove("hidden");
-
-            result.innerHTML = `
-
-                <div class="practice-result-card">
-
-                    <h3>Examination Submitted</h3>
-
-                    <p>
-                        Your theory examination has been submitted.
-                    </p>
-
-                    <p>
-                        Theory answers are not automatically graded.
-                        Compare your answers with the worked solutions
-                        below.
-                    </p>
-
-                    <button
-                        type="button"
-                        id="reviewPastQuestionAnswers"
-                    >
-                        View Worked Solutions
-                    </button>
-
-                </div>
-
-            `;
-
-        }
-
-        renderPastQuestionReview();
-
-        return;
-
-    }
-
-
-    /* --------------------------------------------------------
-       MCQ SUBMISSION
-    -------------------------------------------------------- */
-
+    // Count unanswered questions
     const unanswered = currentPastQuestions.filter(
-        (_, index) => !pastQuestionAnswers[index]
+        (_, index) => !String(
+            pastQuestionAnswers[index] || ""
+        ).trim()
     ).length;
 
     if (unanswered && !window.confirm(
         `You have ${unanswered} unanswered question(s). Submit anyway?`
     )) {
-
         return;
-
     }
 
-    pastQuestionSubmitted = true;
+    // Separate MCQ and Theory questions
+    const mcqQuestions = currentPastQuestions.filter(
+        question => question.type !== "theory"
+    );
 
+    const theoryQuestions = currentPastQuestions.filter(
+        question => question.type === "theory"
+    );
+
+    // Calculate MCQ score
     let score = 0;
 
-    currentPastQuestions.forEach((question, index) => {
+    mcqQuestions.forEach(question => {
+
+        const index = currentPastQuestions.indexOf(question);
 
         const answer = String(
             pastQuestionAnswers[index] || ""
@@ -3483,10 +3652,19 @@ on("submitPastQuestionAttempt", "click", () => {
 
     });
 
-    const percentage = Math.round(
-        (score / currentPastQuestions.length) * 100
-    );
+    const totalMCQ = mcqQuestions.length;
 
+    const percentage = totalMCQ
+        ? Math.round((score / totalMCQ) * 100)
+        : null;
+
+    // Mark examination as submitted
+    pastQuestionSubmitted = true;
+
+    // Render current question in disabled state
+    renderPastQuestion();
+
+    // Display result
     const result = $("pastQuestionResult");
 
     if (result) {
@@ -3497,27 +3675,52 @@ on("submitPastQuestionAttempt", "click", () => {
 
             <div class="practice-result-card">
 
-                <h3>Practice Completed</h3>
+                <h3>Examination Submitted</h3>
 
                 <p>
-                    Your Score:
-                    <strong>
-                        ${score} / ${currentPastQuestions.length}
-                    </strong>
+                    Total Questions:
+                    <strong>${currentPastQuestions.length}</strong>
                 </p>
 
-                <p>
-                    Percentage:
-                    <strong>${percentage}%</strong>
-                </p>
+                ${
+                    totalMCQ > 0
+                        ? `
+                            <p>
+                                MCQ Score:
+                                <strong>${score} / ${totalMCQ}</strong>
+                            </p>
 
-                <p>
-                    ${
-                        percentage >= 70
-                            ? "Excellent work! Keep it up."
-                            : "Keep practising. You can improve!"
-                    }
-                </p>
+                            <p>
+                                MCQ Percentage:
+                                <strong>${percentage}%</strong>
+                            </p>
+
+                            <p>
+                                ${
+                                    percentage >= 70
+                                        ? "Excellent work! Keep it up."
+                                        : "Keep practising. You can improve!"
+                                }
+                            </p>
+                        `
+                        : ""
+                }
+
+                ${
+                    theoryQuestions.length > 0
+                        ? `
+                            <p>
+                                Theory Questions:
+                                <strong>${theoryQuestions.length}</strong>
+                            </p>
+
+                            <p>
+                                Theory answers are not automatically graded.
+                                Compare your answers with the model solutions.
+                            </p>
+                        `
+                        : ""
+                }
 
                 <button
                     type="button"
@@ -3532,8 +3735,6 @@ on("submitPastQuestionAttempt", "click", () => {
 
     }
 
-    renderPastQuestionReview();
-
 });
 
 
@@ -3547,93 +3748,126 @@ function renderPastQuestionReview() {
 
     if (!container) return;
 
-
-    /* THEORY REVIEW */
-
-    if (currentPastQuestionIsTheory) {
-
-        const question = currentPastQuestions[0];
-
-        const studentAnswer =
-            pastQuestionAnswers[0] || "No answer submitted.";
-
-        const explanation =
-            question.explanation || "No worked solution provided.";
-
-        container.innerHTML = `
-
-            <div class="question-review-card theory-review-card">
-
-                <h3>Your Submitted Answers</h3>
-
-                <div class="theory-student-answer">
-                    <pre>${escapeHTML(studentAnswer)}</pre>
-                </div>
-
-                <hr>
-
-                <h3>Worked Solutions</h3>
-
-                <div class="theory-worked-solution">
-                    <pre>${escapeHTML(explanation)}</pre>
-                </div>
-
-            </div>
-
-        `;
-
-        return;
-
-    }
-
-
-    /* MCQ REVIEW */
-
     container.innerHTML = currentPastQuestions.map(
         (question, index) => {
 
-            const selected =
-                pastQuestionAnswers[index] || "Not answered";
+            const isTheory = question.type === "theory";
 
-            const correct =
-                question.correctAnswer || "Not provided";
+            const studentAnswer = String(
+                pastQuestionAnswers[index] || ""
+            ).trim();
 
+            const correctAnswer = String(
+                question.correctAnswer || ""
+            ).trim();
+
+            const explanation = String(
+                question.explanation || ""
+            ).trim();
+
+            // THEORY REVIEW
+            if (isTheory) {
+
+                return `
+
+                    <article class="question-review-card theory-review-card">
+
+                        <span class="question-type-badge">
+                            THEORY
+                        </span>
+
+                        <h4>
+                            Question ${index + 1}
+                        </h4>
+
+                        <p>
+                            ${escapeHTML(question.question || "")}
+                        </p>
+
+                        <h4>Your Answer</h4>
+
+                        <div class="theory-student-answer">
+
+                            <pre>${escapeHTML(
+                                studentAnswer || "No answer submitted."
+                            )}</pre>
+
+                        </div>
+
+                        <h4>Model Answer / Worked Solution</h4>
+
+                        <div class="theory-worked-solution">
+
+                            <pre>${escapeHTML(
+                                explanation || "No model answer provided."
+                            )}</pre>
+
+                        </div>
+
+                        <p>
+                            <strong>Assessment:</strong>
+                            Theory answers require manual assessment.
+                        </p>
+
+                    </article>
+
+                `;
+
+            }
+
+            // MCQ REVIEW
             const isCorrect =
-                String(selected).toLowerCase() ===
-                String(correct).toLowerCase();
+                studentAnswer.toLowerCase() ===
+                correctAnswer.toLowerCase();
 
             return `
 
                 <article class="question-review-card">
+
+                    <span class="question-type-badge">
+                        MCQ
+                    </span>
 
                     <h4>
                         Question ${index + 1}
                     </h4>
 
                     <p>
-                        ${escapeHTML(question.question)}
+                        ${escapeHTML(question.question || "")}
                     </p>
 
                     <p>
                         Your Answer:
-                        ${escapeHTML(selected)}
+                        <strong>
+                            ${escapeHTML(
+                                studentAnswer || "Not answered"
+                            )}
+                        </strong>
                     </p>
 
                     <p>
                         Correct Answer:
-                        ${escapeHTML(correct)}
+                        <strong>
+                            ${escapeHTML(
+                                correctAnswer || "Not provided"
+                            )}
+                        </strong>
                     </p>
 
                     <strong>
-                        ${isCorrect ? "Correct" : "Incorrect"}
+                        ${
+                            isCorrect
+                                ? "Correct"
+                                : "Incorrect"
+                        }
                     </strong>
 
                     ${
-                        question.explanation
+                        explanation
                             ? `
                                 <p>
                                     Explanation:
-                                    ${escapeHTML(question.explanation)}
+                                    ${escapeHTML(explanation)}
                                 </p>
                             `
                             : ""
@@ -3650,13 +3884,310 @@ function renderPastQuestionReview() {
 }
 
 
-/* REVIEW BUTTON */
+/* ============================================================
+   REVIEW BUTTON
+============================================================ */
 
 document.addEventListener("click", event => {
 
-    if (event.target.id !== "reviewPastQuestionAnswers") return;
+    if (
+        event.target.closest("#reviewPastQuestionAnswers")
+    ) {
 
-    renderPastQuestionReview();
+        renderPastQuestionReview();
+
+    }
+
+});
+/* ============================================================
+   44.4 PAST QUESTION ANSWER BOOKLET - FIRESTORE
+============================================================ */
+
+async function savePastQuestionBooklet(group, status = "saved") {
+
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Please log in to save your answers.");
+    }
+
+    const bookletId = String(group.id);
+
+    const answers = {};
+
+    group.questions.forEach((question, index) => {
+
+        const key = `${bookletId}_${index}`;
+
+        answers[index] =
+            window.pastQuestionBookletAnswers?.[key] || "";
+
+    });
+
+    const bookletRef = doc(
+        db,
+        "pastQuestionAnswers",
+        user.uid,
+        "booklets",
+        bookletId
+    );
+
+    await setDoc(bookletRef, {
+
+        studentId: user.uid,
+
+        courseId: group.courseId || "",
+
+        courseTitle: group.courseTitle || "",
+
+        session: group.session || "",
+
+        semester: group.semester || "",
+
+        answers,
+
+        status,
+
+        updatedAt: serverTimestamp()
+
+    }, {
+        merge: true
+    });
+
+    return true;
+}
+/* ============================================================
+   44.5 PAST QUESTION ANSWER BOOKLET
+   ONLINE ANSWERING + PRINTABLE VERSION
+============================================================ */
+
+async function renderPastQuestionAnswerBooklet(group) {
+
+    if (!group || !group.questions?.length) return;
+
+    // Initialize online answer storage.
+    window.pastQuestionBookletAnswers =
+        window.pastQuestionBookletAnswers || {};
+
+    // Load saved answers without preventing the booklet from opening.
+    try {
+
+        await loadPastQuestionBookletAnswers(group);
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load saved booklet answers:",
+            error
+        );
+
+    }
+
+    const container = $("pastQuestionContainer");
+
+    if (!container) return;
+
+    // Preserve online answers while the page remains open.
+    window.pastQuestionBookletAnswers =
+        window.pastQuestionBookletAnswers || {};
+
+    const courseTitle =
+        group.courseTitle ||
+        getCourseById(group.courseId)?.title ||
+        "Past Question";
+
+    const bookletKey = String(group.id);
+    window.activePastQuestionBookletGroup = group;
+
+    setText(
+        "pastQuestionAttemptTitle",
+        `${courseTitle} - Answer Booklet`
+    );
+
+    setText(
+        "pastQuestionProgress",
+        `${group.questions.length} Questions`
+    );
+
+    container.innerHTML = `
+        <div class="answer-booklet">
+
+            <div class="answer-booklet-header">
+                <h3>${escapeHTML(courseTitle)}</h3>
+
+                <p>
+                    Session:
+                    ${escapeHTML(group.session || "Not specified")}
+                </p>
+
+                <p>
+                    Semester:
+                    ${escapeHTML(group.semester || "Not specified")}
+                </p>
+
+                <p>
+                    Total Questions:
+                    ${group.questions.length}
+                </p>
+
+                <div class="answer-booklet-actions">
+
+    <button
+        type="button"
+        class="primary-button"
+        id="savePastQuestionBooklet">
+        <i class="fa-solid fa-floppy-disk"></i>
+        Save Answers
+    </button>
+
+    <button
+        type="button"
+        class="primary-button"
+        id="submitPastQuestionBooklet">
+        <i class="fa-solid fa-paper-plane"></i>
+        Submit Answers
+    </button>
+
+    <button
+        type="button"
+        class="secondary-button"
+        id="printPastQuestionBooklet">
+        <i class="fa-solid fa-print"></i>
+        Print Answer Booklet
+    </button>
+
+</div>
+            </div>
+
+            ${group.questions.map((rawQuestion, index) => {
+
+                const question = normalizeQuestion(rawQuestion);
+
+                const type = String(
+                    rawQuestion.type ||
+                    rawQuestion.questionType ||
+                    "mcq"
+                ).toLowerCase();
+
+                const isTheory = type === "theory";
+
+                const answerKey = `${bookletKey}_${index}`;
+
+                const savedAnswer =
+                    window.pastQuestionBookletAnswers[answerKey] || "";
+
+                return `
+                    <article class="answer-booklet-question">
+
+                        <div class="answer-booklet-question-header">
+
+                            <h3>
+                                Question ${index + 1}
+                            </h3>
+
+                            <span class="question-type-badge">
+                                ${isTheory ? "THEORY" : "MCQ"}
+                            </span>
+
+                        </div>
+
+                        <div class="answer-booklet-question-text">
+                            ${escapeHTML(question.question)}
+                        </div>
+
+                        ${
+                            !isTheory
+                                ? `
+                                    <div class="question-options">
+                                        ${question.options.map(option => `
+                                            <div class="question-option">
+                                                <span>
+                                                    ${escapeHTML(option.key)}.
+                                                    ${escapeHTML(option.value)}
+                                                </span>
+                                            </div>
+                                        `).join("")}
+                                    </div>
+                                `
+                                : ""
+                        }
+
+                        <div class="theory-answer-section">
+
+                            <h4>
+                                ${isTheory ? "Your Answer" : "Your Selected Answer"}
+                            </h4>
+
+                            <textarea
+                                class="answer-booklet-input"
+                                data-booklet-answer="${escapeHTML(answerKey)}"
+                                placeholder="Write your answer here..."
+                                rows="${isTheory ? 8 : 2}"
+                            >${escapeHTML(savedAnswer)}</textarea>
+
+                            <div class="answer-booklet-print-space"></div>
+
+                        </div>
+
+                    </article>
+                `;
+
+            }).join("")}
+
+        </div>
+    `;
+
+    // Save answers as students type.
+    container.querySelectorAll("[data-booklet-answer]").forEach(input => {
+
+        input.addEventListener("input", () => {
+
+            const key = input.dataset.bookletAnswer;
+
+            window.pastQuestionBookletAnswers[key] = input.value;
+
+        });
+
+    });
+
+    // Hide examination navigation.
+    $("pastQuestionPrevious").style.display = "none";
+    $("pastQuestionNext").style.display = "none";
+    $("submitPastQuestionAttempt").style.display = "none";
+
+    $("pastQuestionResult")?.classList.add("hidden");
+
+    $("pastQuestionSetup")?.setAttribute("hidden", "");
+
+    // Open the booklet.
+    const attemptArea = $("pastQuestionAttempt");
+
+    if (attemptArea) {
+
+        attemptArea.hidden = false;
+        attemptArea.classList.remove("hidden");
+
+    }
+
+    container.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+
+/* PRINT ANSWER BOOKLET */
+
+document.addEventListener("click", event => {
+
+    const button = event.target.closest(
+        "#printPastQuestionBooklet"
+    );
+
+    if (!button) return;
+
+    window.print();
 
 });
 /* ============================================================
@@ -5674,6 +6205,86 @@ try {
         console.error("Dashboard initialization error:", error);
 
         dashboardInitialized = false;
+
+    }
+
+});
+/* ============================================================
+   SAVE AND SUBMIT PAST QUESTION ANSWERS
+============================================================ */
+
+document.addEventListener("click", async event => {
+
+    const saveButton = event.target.closest(
+        "#savePastQuestionBooklet"
+    );
+
+    const submitButton = event.target.closest(
+        "#submitPastQuestionBooklet"
+    );
+
+    if (!saveButton && !submitButton) return;
+
+    const group = window.activePastQuestionBookletGroup;
+
+    if (!group) {
+        alert("Unable to identify this answer booklet.");
+        return;
+    }
+
+    if (submitButton) {
+
+        const confirmed = confirm(
+            "Are you sure you want to submit your answers? You should review them before submitting."
+        );
+
+        if (!confirmed) return;
+
+    }
+
+    try {
+
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+        }
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+        }
+
+        const status = submitButton ? "submitted" : "saved";
+
+        await savePastQuestionBooklet(group, status);
+
+        alert(
+            submitButton
+                ? "Your answer booklet has been submitted successfully."
+                : "Your answers have been saved successfully."
+        );
+
+    } catch (error) {
+
+       console.error("Answer booklet error:", error);
+console.error("Error code:", error.code);
+console.error("Error message:", error.message);
+
+        alert("Unable to save your answers. Please try again.");
+
+    } finally {
+
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.innerHTML =
+                '<i class="fa-solid fa-floppy-disk"></i> Save Answers';
+        }
+
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.innerHTML =
+                '<i class="fa-solid fa-paper-plane"></i> Submit Answers';
+        }
 
     }
 
