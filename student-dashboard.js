@@ -248,35 +248,47 @@ window.addEventListener("resize", () => {
 ============================================================ */
 
 function showDashboardSection(sectionName) {
+
     if (!sectionName) return;
 
+    // Hide all dashboard sections
     document.querySelectorAll(".dashboard-section").forEach(section => {
         section.classList.remove("active");
     });
 
+    // Remove active state from sidebar links
     document.querySelectorAll(".sidebar-link").forEach(link => {
         link.classList.remove("active");
     });
 
+    // Show selected section
     const section = $(sectionName);
 
     if (section) {
         section.classList.add("active");
     }
 
+    // Highlight matching sidebar link
     const activeLink = document.querySelector(
         `.sidebar-link[data-section="${CSS.escape(sectionName)}"]`
     );
 
     activeLink?.classList.add("active");
 
+    // Close sidebar
     closeSidebar();
 
+    // Close notification dropdown
     $("notificationDropdown")?.classList.remove("show");
+
 }
 
-document.querySelectorAll(".sidebar-link").forEach(link => {
+
+// HANDLE ALL DASHBOARD NAVIGATION BUTTONS
+document.querySelectorAll("[data-section]").forEach(link => {
+
     link.addEventListener("click", event => {
+
         const sectionName = link.dataset.section;
 
         if (!sectionName) return;
@@ -284,7 +296,9 @@ document.querySelectorAll(".sidebar-link").forEach(link => {
         event.preventDefault();
 
         showDashboardSection(sectionName);
+
     });
+
 });
 
 
@@ -2709,51 +2723,67 @@ document.addEventListener("click", event => {
 
 
 /* ============================================================
-   38. LOAD PAST QUESTIONS
+   38. LOAD PAST QUESTIONS — SECURE LEVEL RESTRICTED
 ============================================================ */
 
 async function loadStudentPastQuestions() {
 
     try {
 
-        // STEP 1: Load published courses first
+        // STEP 1: Load published courses
         await loadCourses();
 
+        // STEP 2: Get student's academic level
+        const studentLevel = String(
+            currentStudent?.level || ""
+        ).replace(/\D/g, "");
+
+        if (!studentLevel) {
+            throw new Error(
+                "Your academic level is missing from your student profile."
+            );
+        }
+
         console.log(
-            "Courses available for Past Questions:",
-            studentCourses.length
+            "Student Past Questions Level:",
+            studentLevel
         );
 
-        // STEP 2: Load past questions from Firestore
+        // STEP 3: Query only questions for this academic level
+        const pastQuestionsQuery = query(
+            collection(db, "pastQuestions"),
+            where("level", "==", studentLevel)
+        );
+
         const snapshot = await getDocs(
-            collection(db, "pastQuestions")
+            pastQuestionsQuery
         );
 
+        // STEP 4: Store the returned questions
         studentPastQuestions = snapshot.docs.map(document => ({
             ...document.data(),
             id: document.id
         }));
 
-        // STEP 3: Sort questions by newest first
+        // STEP 5: Sort newest first
         studentPastQuestions.sort((a, b) =>
             dateMillis(b.createdAt) -
             dateMillis(a.createdAt)
         );
 
-        // STEP 4: Populate course dropdown
+        // STEP 6: Populate course dropdown
         populatePastQuestionCourseFilter();
 
-        // STEP 5: Display past question library
+        // STEP 7: Display questions
         displayPastQuestionLibrary();
 
         console.log(
-            "Loaded past questions:",
+            "Past Questions Available for Level " + studentLevel + ":",
             studentPastQuestions.length
         );
 
         console.log(
-            "Available Past Question courses:",
-            studentCourses.length
+            "Secure Past Questions Loading Completed."
         );
 
     } catch (error) {
@@ -2765,14 +2795,12 @@ async function loadStudentPastQuestions() {
 
         studentPastQuestions = [];
 
-        // Still attempt to display available courses
         populatePastQuestionCourseFilter();
 
         displayPastQuestionLibrary();
 
     }
 }
-
 /* ============================================================
    39. PAST QUESTION COURSE FILTER
 ============================================================ */
@@ -4148,7 +4176,7 @@ document.addEventListener("click", event => {
 
 });
 /* ============================================================
-   45. LOAD PRACTICE QUESTIONS
+   45. LOAD PRACTICE QUESTIONS — SECURE LEVEL RESTRICTED
 ============================================================ */
 
 async function loadStudentPracticeQuestions() {
@@ -4165,47 +4193,65 @@ async function loadStudentPracticeQuestions() {
             studentCourses.length
         );
 
-        // STEP 2: Fetch questions from Firestore
+        // STEP 2: Get student's academic level
+        const studentLevel = String(
+            currentStudent?.level || ""
+        ).replace(/\D/g, "");
+
+        if (!studentLevel) {
+
+            throw new Error(
+                "Your academic level is missing from your student profile."
+            );
+
+        }
+
+        console.log(
+            "Student Practice Questions Level:",
+            studentLevel
+        );
+
+        // STEP 3: Securely query questions for this level only
+        const practiceQuestionsQuery = query(
+            collection(db, "practiceQuestions"),
+            where("level", "==", studentLevel)
+        );
+
         const snapshot = await getDocs(
-            collection(db, "practiceQuestions")
+            practiceQuestionsQuery
         );
 
         console.log(
-            "Firestore Practice Questions:",
+            "Firestore Practice Questions for Level " + studentLevel + ":",
             snapshot.size
         );
 
-        // STEP 3: Store question data
+        // STEP 4: Store the returned questions
         studentPracticeQuestions = snapshot.docs.map(document => ({
             ...document.data(),
             id: document.id
         }));
 
-        // STEP 4: Display complete question data
-        console.log(
-            "FULL PRACTICE QUESTION:",
-            JSON.stringify(
-                studentPracticeQuestions[0] || null,
-                null,
-                2
-            )
+        // STEP 5: Sort newest first
+        studentPracticeQuestions.sort((a, b) =>
+            dateMillis(b.createdAt) -
+            dateMillis(a.createdAt)
         );
 
-        // STEP 5: Display all question records
+        // STEP 6: Display question information
         console.log(
-            "TOTAL PRACTICE QUESTIONS:",
+            "Practice Questions Available for Level " + studentLevel + ":",
             studentPracticeQuestions.length
         );
 
-        // STEP 6: Populate course dropdown
+        // STEP 7: Populate course dropdown
         populatePracticeCourseFilter();
 
-        // STEP 7: Display practice question library
+        // STEP 8: Display practice question library
         displayPracticeQuestionLibrary();
 
-        // STEP 8: Confirm loading
         console.log(
-            "Practice Questions loading completed successfully."
+            "Secure Practice Questions loading completed successfully."
         );
 
     } catch (error) {
@@ -4224,6 +4270,7 @@ async function loadStudentPracticeQuestions() {
         safeAlert(
             "Unable to load Practice Questions. Please check your connection and try again."
         );
+
     }
 }
 /* ============================================================
@@ -6121,6 +6168,7 @@ try {
     }
 
     console.log("Student profile data:", currentStudent);
+    console.log("Student academic level:", currentStudent.level);
 
 } catch (profileError) {
     console.warn(

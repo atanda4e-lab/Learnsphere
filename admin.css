@@ -2395,43 +2395,193 @@ tr:hover td {
     }
 
 }
-/* COMPACT QUESTION BANK CARDS */
+/* =========================================================
+   COMPACT QUESTION BANK CARDS
+========================================================= */
 
 .bank-question-card {
-    min-height: 280px;
-    height: auto;
-    max-height: none;
-    overflow: visible;
+    min-height: 190px;
+    height: 190px;
+    max-height: 190px;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+
     display: flex;
     flex-direction: column;
+
+    padding: 16px;
+    box-sizing: border-box;
+    border-radius: 12px;
 }
 
-.bank-question-actions {
-    display: flex !important;
-    gap: 10px;
-    margin-top: auto;
-    padding-top: 18px;
-    visibility: visible;
-}
+/* QUESTION CONTENT */
 
-.bank-question-actions button {
-    display: flex !important;
-    visibility: visible;
+.bank-question-content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .bank-question-content p {
     display: -webkit-box;
-   
- -webkit-box-orient: vertical;
+    
+    -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.5;
 }
+
+/* HIDE EXTRA CONTENT */
 
 .bank-question-options,
 .bank-question-explanation {
     display: none;
 }
 
+/* ACTION BUTTONS */
+
 .bank-question-actions {
+    display: flex !important;
+    visibility: visible;
+    gap: 8px;
     margin-top: auto;
+    padding-top: 10px;
+    flex-shrink: 0;
+}
+
+.bank-question-actions button {
+    display: flex !important;
+    visibility: visible;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 7px;
+}
+
+/* RESPONSIVE GRID */
+
+@media (max-width: 768px) {
+    .bank-question-card {
+        height: 180px;
+        min-height: 180px;
+        max-height: 180px;
+        padding: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .bank-question-card {
+        height: 170px;
+        min-height: 170px;
+        max-height: 170px;
+    }
+
+    .bank-question-actions {
+        gap: 6px;
+    }
+
+    .bank-question-actions button {
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+}
+/* =========================================================
+   FINAL COMPACT QUESTION BANK CARDS
+========================================================= */
+
+.bank-question-card {
+    height: 200px !important;
+    min-height: 200px !important;
+    max-height: 200px !important;
+    overflow: hidden !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    padding: 15px !important;
+    box-sizing: border-box;
+}
+
+/* COURSE TITLE AND LEVEL */
+
+.bank-question-course {
+    padding-bottom: 9px;
+    gap: 6px;
+}
+
+.bank-question-course h3 {
+    font-size: 14px;
+}
+
+.bank-question-level {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(45, 212, 191, 0.12);
+    color: #5eead4;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* QUESTION */
+
+.bank-question-content {
+    flex: 1;
+    min-height: 0;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.bank-question-content p {
+    display: -webkit-box;
+   
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* HIDE EXTRA DETAILS IN CARD PREVIEW */
+
+.bank-question-options,
+.bank-question-explanation,
+.bank-question-meta {
+    display: none !important;
+}
+
+/* ACTION BUTTONS */
+
+.bank-question-actions {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    gap: 8px;
+    margin-top: auto !important;
+    padding-top: 10px !important;
+    flex-shrink: 0 !important;
+}
+
+.bank-question-actions button {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+
+    flex: 1;
+    min-height: 34px;
+    padding: 7px;
+    font-size: 11px;
+    pointer-events: auto !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .bank-question-card {
+        height: 190px !important;
+        min-height: 190px !important;
+        max-height: 190px !important;
+    }
 }

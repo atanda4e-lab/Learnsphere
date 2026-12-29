@@ -4781,6 +4781,7 @@ async function saveBankQuestion(event) {
     const category = value("questionCategory");
 
     const courseId = value("questionCourse");
+    const level = value("questionLevel");
 
     const type = value("questionType");
 
@@ -4793,7 +4794,7 @@ async function saveBankQuestion(event) {
     const difficulty = value("questionDifficulty");
 
 
-    if (!category || !courseId || !type || !question) {
+   if (!category || !courseId || !level || !type || !question) {
 
         alert("Please complete all required fields.");
 
@@ -4883,6 +4884,7 @@ async function saveBankQuestion(event) {
         courseId,
 
         courseTitle: course.title || course.name || "",
+         level,
 
         session: category === "past" ? session : "",
 
@@ -5139,6 +5141,9 @@ function renderBankQuestions() {
                 <h3>
                     ${escapeHTML(item.courseTitle || "Unknown Course")}
                 </h3>
+                <span class="bank-question-level">
+    ${escapeHTML(item.level ? item.level + " Level" : "Level Not Assigned")}
+</span>
 
                 <span class="bank-question-type">
 
@@ -5342,6 +5347,7 @@ function editBankQuestion(id, category) {
     setValue("questionCategory", item.category);
 
     setValue("questionCourse", item.courseId);
+    setValue("questionLevel", item.level || "");
 
     setValue("questionSession", item.session || "");
 
