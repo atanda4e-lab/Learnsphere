@@ -2723,7 +2723,7 @@ document.addEventListener("click", event => {
 
 
 /* ============================================================
-   38. LOAD PAST QUESTIONS — SECURE LEVEL RESTRICTED
+   38. LOAD PAST QUESTIONS — DEPARTMENT & LEVEL RESTRICTED
 ============================================================ */
 
 async function loadStudentPastQuestions() {
@@ -2733,33 +2733,34 @@ async function loadStudentPastQuestions() {
         // STEP 1: Load published courses
         await loadCourses();
 
-        // STEP 2: Get student's academic level
+        // STEP 2: Get student's department and academic level
+        const studentDepartment = String(
+            currentStudent?.department || ""
+        ).trim();
+
         const studentLevel = String(
             currentStudent?.level || ""
         ).replace(/\D/g, "");
 
-        if (!studentLevel) {
+        if (!studentDepartment || !studentLevel) {
             throw new Error(
-                "Your academic level is missing from your student profile."
+                "Your department or academic level is missing from your student profile."
             );
         }
 
-        console.log(
-            "Student Past Questions Level:",
-            studentLevel
-        );
+        console.log("Student Past Questions Department:", studentDepartment);
+        console.log("Student Past Questions Level:", studentLevel);
 
-        // STEP 3: Query only questions for this academic level
+        // STEP 3: Query questions matching BOTH department and level
         const pastQuestionsQuery = query(
             collection(db, "pastQuestions"),
+            where("department", "==", studentDepartment),
             where("level", "==", studentLevel)
         );
 
-        const snapshot = await getDocs(
-            pastQuestionsQuery
-        );
+        const snapshot = await getDocs(pastQuestionsQuery);
 
-        // STEP 4: Store the returned questions
+        // STEP 4: Store matching questions
         studentPastQuestions = snapshot.docs.map(document => ({
             ...document.data(),
             id: document.id
@@ -2778,20 +2779,16 @@ async function loadStudentPastQuestions() {
         displayPastQuestionLibrary();
 
         console.log(
-            "Past Questions Available for Level " + studentLevel + ":",
+            "Past Questions Available for " +
+            studentDepartment + " Level " + studentLevel + ":",
             studentPastQuestions.length
         );
 
-        console.log(
-            "Secure Past Questions Loading Completed."
-        );
+        console.log("Secure Past Questions Loading Completed.");
 
     } catch (error) {
 
-        console.error(
-            "Past questions loading error:",
-            error
-        );
+        console.error("Past questions loading error:", error);
 
         studentPastQuestions = [];
 
@@ -4176,7 +4173,7 @@ document.addEventListener("click", event => {
 
 });
 /* ============================================================
-   45. LOAD PRACTICE QUESTIONS — SECURE LEVEL RESTRICTED
+   45. LOAD PRACTICE QUESTIONS — DEPARTMENT & LEVEL RESTRICTED
 ============================================================ */
 
 async function loadStudentPracticeQuestions() {
@@ -4193,27 +4190,37 @@ async function loadStudentPracticeQuestions() {
             studentCourses.length
         );
 
-        // STEP 2: Get student's academic level
+        // STEP 2: Get student's department and academic level
+        const studentDepartment = String(
+            currentStudent?.department || ""
+        ).trim();
+
         const studentLevel = String(
             currentStudent?.level || ""
         ).replace(/\D/g, "");
 
-        if (!studentLevel) {
+        if (!studentDepartment || !studentLevel) {
 
             throw new Error(
-                "Your academic level is missing from your student profile."
+                "Your department or academic level is missing from your student profile."
             );
 
         }
+
+        console.log(
+            "Student Practice Questions Department:",
+            studentDepartment
+        );
 
         console.log(
             "Student Practice Questions Level:",
             studentLevel
         );
 
-        // STEP 3: Securely query questions for this level only
+        // STEP 3: Query questions matching BOTH department and level
         const practiceQuestionsQuery = query(
             collection(db, "practiceQuestions"),
+            where("department", "==", studentDepartment),
             where("level", "==", studentLevel)
         );
 
@@ -4222,11 +4229,12 @@ async function loadStudentPracticeQuestions() {
         );
 
         console.log(
-            "Firestore Practice Questions for Level " + studentLevel + ":",
+            "Firestore Practice Questions for " +
+            studentDepartment + " Level " + studentLevel + ":",
             snapshot.size
         );
 
-        // STEP 4: Store the returned questions
+        // STEP 4: Store returned questions
         studentPracticeQuestions = snapshot.docs.map(document => ({
             ...document.data(),
             id: document.id
@@ -4238,9 +4246,10 @@ async function loadStudentPracticeQuestions() {
             dateMillis(a.createdAt)
         );
 
-        // STEP 6: Display question information
+        // STEP 6: Log available questions
         console.log(
-            "Practice Questions Available for Level " + studentLevel + ":",
+            "Practice Questions Available for " +
+            studentDepartment + " Level " + studentLevel + ":",
             studentPracticeQuestions.length
         );
 

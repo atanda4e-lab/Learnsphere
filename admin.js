@@ -4780,9 +4780,9 @@ async function saveBankQuestion(event) {
 
     const category = value("questionCategory");
 
-    const courseId = value("questionCourse");
-    const level = value("questionLevel");
-
+   const courseId = value("questionCourse");
+const department = value("questionDepartment").trim();
+const level = value("questionLevel");
     const type = value("questionType");
 
     const question = value("bankQuestionText");
@@ -4794,13 +4794,17 @@ async function saveBankQuestion(event) {
     const difficulty = value("questionDifficulty");
 
 
-   if (!category || !courseId || !level || !type || !question) {
-
-        alert("Please complete all required fields.");
-
-        return;
-
-    }
+  if (
+    !category ||
+    !courseId ||
+    !department ||
+    !level ||
+    !type ||
+    !question
+) {
+    alert("Please complete all required fields, including department.");
+    return;
+}
 
 
     if (category === "past" && (!session || !semester)) {
@@ -4884,6 +4888,7 @@ async function saveBankQuestion(event) {
         courseId,
 
         courseTitle: course.title || course.name || "",
+        department,
          level,
 
         session: category === "past" ? session : "",
@@ -5344,11 +5349,11 @@ function editBankQuestion(id, category) {
     activeBankQuestionId = id;
 
 
-    setValue("questionCategory", item.category);
+   setValue("questionCategory", item.category);
 
-    setValue("questionCourse", item.courseId);
-    setValue("questionLevel", item.level || "");
-
+setValue("questionCourse", item.courseId);
+setValue("questionDepartment", item.department || "");
+setValue("questionLevel", item.level || "");
     setValue("questionSession", item.session || "");
 
     setValue("questionSemester", item.semester || "");

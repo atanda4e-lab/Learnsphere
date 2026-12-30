@@ -838,7 +838,7 @@
 
             </section>
 
-            <!-- ================================================= -->
+           <!-- ================================================= -->
 <!-- PAST QUESTIONS & PRACTICE CENTRE -->
 <!-- ================================================= -->
 
@@ -851,7 +851,7 @@
         </div>
     </div>
 
-    <!-- QUESTION TYPE TABS -->
+    <!-- CREATE QUESTIONS -->
 
     <div class="panel">
 
@@ -861,6 +861,7 @@
 
             <div class="form-grid">
 
+                <!-- QUESTION CATEGORY -->
                 <div class="form-group">
                     <label for="questionCategory">Question Category</label>
 
@@ -871,6 +872,7 @@
                     </select>
                 </div>
 
+                <!-- COURSE -->
                 <div class="form-group">
                     <label for="questionCourse">Course</label>
 
@@ -878,29 +880,73 @@
                         <option value="">Select Course</option>
                     </select>
                 </div>
+
+                <!-- DEPARTMENT -->
                 <div class="form-group">
-    <label for="questionLevel">Academic Level</label>
+                    <label for="questionDepartment">Department</label>
 
-    <select id="questionLevel" required>
-        <option value="">Select Level</option>
-        <option value="100">100 Level</option>
-        <option value="200">200 Level</option>
-        <option value="300">300 Level</option>
-        <option value="400">400 Level</option>
-        <option value="500">500 Level</option>
-    </select>
-</div>
+                    <input
+                        type="text"
+                        id="questionDepartment"
+                        list="questionDepartmentOptions"
+                        placeholder="Select or enter department"
+                        required
+                    >
 
+                    <datalist id="questionDepartmentOptions">
+                        <option value="Computer Science">
+                        <option value="Information Technology">
+                        <option value="Software Engineering">
+                        <option value="Cyber Security">
+                        <option value="Accounting">
+                        <option value="Business Administration">
+                        <option value="Economics">
+                        <option value="Banking and Finance">
+                        <option value="Mass Communication">
+                        <option value="Political Science">
+                        <option value="Public Administration">
+                        <option value="Mathematics">
+                        <option value="Statistics">
+                        <option value="Physics">
+                        <option value="Chemistry">
+                        <option value="Biology">
+                        <option value="Microbiology">
+                        <option value="Biochemistry">
+                        <option value="English Language">
+                        <option value="Education">
+                        <option value="Electrical Engineering">
+                        <option value="Mechanical Engineering">
+                        <option value="Civil Engineering">
+                        <option value="Public Health">
+                    </datalist>
+                </div>
+
+                <!-- ACADEMIC LEVEL -->
+                <div class="form-group">
+                    <label for="questionLevel">Academic Level</label>
+
+                    <select id="questionLevel" required>
+                        <option value="">Select Level</option>
+                        <option value="100">100 Level</option>
+                        <option value="200">200 Level</option>
+                        <option value="300">300 Level</option>
+                        <option value="400">400 Level</option>
+                        <option value="500">500 Level</option>
+                    </select>
+                </div>
+
+                <!-- ACADEMIC SESSION -->
                 <div class="form-group">
                     <label for="questionSession">Academic Session</label>
 
                     <input
                         type="text"
                         id="questionSession"
-                        placeholder="e.g. 2024/2025"
+                        placeholder="e.g. 2025/2026"
                     >
                 </div>
 
+                <!-- SEMESTER -->
                 <div class="form-group">
                     <label for="questionSemester">Semester</label>
 
@@ -911,6 +957,7 @@
                     </select>
                 </div>
 
+                <!-- QUESTION TYPE -->
                 <div class="form-group">
                     <label for="questionType">Question Type</label>
 
@@ -921,6 +968,7 @@
                     </select>
                 </div>
 
+                <!-- DIFFICULTY -->
                 <div class="form-group">
                     <label for="questionDifficulty">Difficulty</label>
 
@@ -933,6 +981,7 @@
 
             </div>
 
+            <!-- QUESTION -->
             <div class="form-group">
                 <label for="bankQuestionText">Question</label>
 
@@ -944,6 +993,7 @@
                 ></textarea>
             </div>
 
+            <!-- MCQ OPTIONS -->
             <div id="bankMCQOptions" class="form-grid hidden">
 
                 <div class="form-group">
@@ -980,6 +1030,7 @@
 
             </div>
 
+            <!-- ANSWER / EXPLANATION -->
             <div class="form-group">
                 <label for="bankExplanation">Answer / Explanation</label>
 
@@ -990,7 +1041,11 @@
                 ></textarea>
             </div>
 
-            <button type="submit" class="primary-btn" id="saveBankQuestionBtn">
+            <button
+                type="submit"
+                class="primary-btn"
+                id="saveBankQuestionBtn"
+            >
                 Save Question
             </button>
 
@@ -1029,7 +1084,6 @@
     </div>
 
 </section>
-
 
             <!-- ================================================= -->
             <!-- BATTLE ARENA -->
