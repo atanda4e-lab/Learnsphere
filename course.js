@@ -254,7 +254,96 @@ function getQuestionMarks(question) {
     return Number.isFinite(marks) && marks > 0 ? marks : 1;
 
 }
+// ========================================
+// LEARNSPHERE LESSON XP REWARD
+// ========================================
 
+async function awardLessonXP(studentId, courseId, lessonId) {
+
+    const xpAmount = 10;
+
+    const activityId = `${courseId}_${lessonId}`;
+
+    const transactionId =
+        `${studentId}_lesson_completed_${encodeURIComponent(activityId)}`;
+
+    const xpRef = doc(db, "studentXP", studentId);
+
+    const transactionRef = doc(
+        db,
+        "xpTransactions",
+        transactionId
+    );
+
+    try {
+
+        await runTransaction(db, async transaction => {
+
+            const existingTransaction =
+                await transaction.get(transactionRef);
+
+            // Prevent duplicate lesson rewards
+            if (existingTransaction.exists()) {
+                return;
+            }
+
+            const xpSnapshot = await transaction.get(xpRef);
+
+            const currentXP = xpSnapshot.exists()
+                ? Number(xpSnapshot.data().totalXP || 0)
+                : 0;
+
+            const newTotalXP = currentXP + xpAmount;
+
+            let level = "Beginner";
+
+            if (newTotalXP >= 3000) {
+                level = "Expert";
+            } else if (newTotalXP >= 1500) {
+                level = "Advanced";
+            } else if (newTotalXP >= 500) {
+                level = "Intermediate";
+            }
+
+            if (xpSnapshot.exists()) {
+
+                transaction.update(xpRef, {
+                    totalXP: newTotalXP,
+                    level,
+                    updatedAt: serverTimestamp()
+                });
+
+            } else {
+
+                transaction.set(xpRef, {
+                    studentId,
+                    totalXP: newTotalXP,
+                    level,
+                    updatedAt: serverTimestamp()
+                });
+
+            }
+
+            transaction.set(transactionRef, {
+                studentId,
+                xp: xpAmount,
+                activityType: "lesson_completed",
+                activityId,
+                description: "Completed a course lesson",
+                createdAt: serverTimestamp()
+            });
+
+        });
+
+        console.log("Lesson XP reward processed.");
+
+    } catch (error) {
+
+        console.error("Lesson XP reward error:", error);
+
+    }
+
+}
 
 // ========================================
 // 6. DYNAMIC COURSE SEO
@@ -1536,6 +1625,12 @@ async function completeLesson() {
             merge: true
 
         });
+                // Award 10 XP for completing this lesson
+        await awardLessonXP(
+            studentId,
+            selectedCourseId,
+            lessonId
+        );
 
         completeLessonBtn.textContent = "Completed ✓";
 

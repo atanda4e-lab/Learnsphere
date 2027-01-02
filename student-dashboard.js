@@ -22,7 +22,8 @@ import {
     setDoc,
     updateDoc,
     deleteDoc,
-    serverTimestamp
+    serverTimestamp,
+    runTransaction
 } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 
 
@@ -73,6 +74,989 @@ let aiIsLoading = false;
 let dashboardInitialized = false;
 
 
+/* ============================================================
+   LEARNSPHERE XP SYSTEM
+============================================================ */
+
+
+/* XP LEVEL THRESHOLDS */
+
+const XP_LEVELS = [
+    {
+        name: "Beginner",
+        minimum: 0,
+        maximum: 499,
+        next: 500
+    },
+    {
+        name: "Intermediate",
+        minimum: 500,
+        maximum: 1499,
+        next: 1500
+    },
+    {
+        name: "Advanced",
+        minimum: 1500,
+        maximum: 2999,
+        next: 3000
+    },
+    {
+        name: "Expert",
+        minimum: 3000,
+        maximum: Infinity,
+        next: null
+    }
+];
+
+
+/* XP REWARDS */
+
+const XP_REWARDS = {
+    lesson_completed: 10,
+    practice_completed: 15,
+    practice_bonus: 10,
+    mock_exam_completed: 20,
+    weekly_streak: 50
+};
+// =========================================
+// LEARNSPHERE ACHIEVEMENTS
+// =========================================
+
+const ACHIEVEMENTS = [
+
+    {
+        id: "first_steps",
+        title: "First Steps",
+        description: "Complete your first lesson.",
+        icon: "fa-solid fa-shoe-prints",
+        category: "lessons",
+        target: 1
+    },
+
+    {
+        id: "knowledge_seeker",
+        title: "Knowledge Seeker",
+        description: "Complete 10 lessons.",
+        icon: "fa-solid fa-book-open",
+        category: "lessons",
+        target: 10
+    },
+
+    {
+        id: "dedicated_learner",
+        title: "Dedicated Learner",
+        description: "Complete 25 lessons.",
+        icon: "fa-solid fa-graduation-cap",
+        category: "lessons",
+        target: 25
+    },
+
+    {
+        id: "practice_champion",
+        title: "Practice Champion",
+        description: "Complete 10 practice sessions.",
+        icon: "fa-solid fa-trophy",
+        category: "practice",
+        target: 10
+    },
+
+    {
+        id: "perfect_streak",
+        title: "Perfect Streak",
+        description: "Maintain a 7-day learning streak.",
+        icon: "fa-solid fa-fire",
+        category: "streak",
+        target: 7
+    },
+
+    {
+        id: "intermediate_scholar",
+        title: "Intermediate Scholar",
+        description: "Reach 500 XP.",
+        icon: "fa-solid fa-medal",
+        category: "xp",
+        target: 500
+    },
+
+    {
+        id: "advanced_scholar",
+        title: "Advanced Scholar",
+        description: "Reach 1,500 XP.",
+        icon: "fa-solid fa-award",
+        category: "xp",
+        target: 1500
+    },
+
+    {
+        id: "learnsphere_expert",
+        title: "LearnSphere Expert",
+        description: "Reach 3,000 XP.",
+        icon: "fa-solid fa-crown",
+        category: "xp",
+        target: 3000
+    }
+
+];
+
+/* GET STUDENT LEVEL */
+
+function getXPLevel(totalXP) {
+
+    return XP_LEVELS.find(level =>
+        totalXP >= level.minimum &&
+        totalXP <= level.maximum
+    ) || XP_LEVELS[0];
+
+}
+
+
+/* ESCAPE HTML */
+
+function escapeXPHTML(value) {
+
+    return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]
+    );
+
+}
+
+
+/* FORMAT XP ACTIVITY DATE */
+
+function formatXPDate(timestamp) {
+
+    if (!timestamp || typeof timestamp.toDate !== "function") {
+        return "Recently";
+    }
+
+    return timestamp.toDate().toLocaleDateString(
+        "en-NG",
+        {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }
+    );
+
+}
+// =========================================
+// CHECK AND AWARD STUDENT ACHIEVEMENTS
+// =========================================
+
+async function checkStudentAchievements(studentId, totalXP) {
+    console.log("NEW ACHIEVEMENT FUNCTION IS RUNNING");
+
+    let currentStep = "Starting achievement check";
+
+    try {
+
+        // GET COMPLETED LESSONS
+        currentStep = "Loading completed lessons";
+
+        console.log("ACHIEVEMENTS: Loading completed lessons...");
+
+        const lessonsQuery = query(
+            collection(db, "completedLessons"),
+            where("studentId", "==", studentId)
+        );
+
+        const lessonsSnapshot = await getDocs(lessonsQuery);
+
+        const completedLessons = lessonsSnapshot.docs.filter(
+            document => document.data().completed === true
+        ).length;
+
+        console.log(
+            "ACHIEVEMENTS: Completed lessons:",
+            completedLessons
+        );
+
+
+        // GET XP TRANSACTIONS
+        currentStep = "Loading XP transactions";
+
+        console.log("ACHIEVEMENTS: Loading XP transactions...");
+
+        const transactionsQuery = query(
+            collection(db, "xpTransactions"),
+            where("studentId", "==", studentId)
+        );
+
+        const transactionsSnapshot = await getDocs(transactionsQuery);
+
+        const transactions = transactionsSnapshot.docs.map(
+            document => document.data()
+        );
+
+        console.log(
+            "ACHIEVEMENTS: XP transactions:",
+            transactions.length
+        );
+
+
+        // COUNT PRACTICE SESSIONS
+        const completedPractices = transactions.filter(
+            transaction =>
+                transaction.activityType === "practice_completed"
+        ).length;
+
+
+        // CHECK WEEKLY STREAK
+        const hasSevenDayStreak = transactions.some(
+            transaction =>
+                transaction.activityType === "weekly_streak"
+        );
+
+
+        // CHECK EACH ACHIEVEMENT
+        for (const achievement of ACHIEVEMENTS) {
+
+            let unlocked = false;
+
+            switch (achievement.category) {
+
+                case "lessons":
+                    unlocked = completedLessons >= achievement.target;
+                    break;
+
+                case "practice":
+                    unlocked = completedPractices >= achievement.target;
+                    break;
+
+                case "streak":
+                    unlocked = hasSevenDayStreak;
+                    break;
+
+                case "xp":
+                    unlocked = totalXP >= achievement.target;
+                    break;
+
+            }
+
+            if (!unlocked) continue;
+
+
+            // SAVE UNLOCKED BADGE
+            currentStep = `Saving badge: ${achievement.id}`;
+
+            console.log(
+                "ACHIEVEMENTS: Saving badge:",
+                achievement.id
+            );
+
+           const achievementRef = doc(
+    db,
+    "studentAchievements",
+    studentId,
+    "badges",
+    achievement.id
+);
+
+// Check whether this badge already exists
+const existingBadge = await getDoc(achievementRef);
+
+if (!existingBadge.exists()) {
+
+    await setDoc(achievementRef, {
+
+        studentId: studentId,
+        achievementId: achievement.id,
+        title: achievement.title,
+        description: achievement.description,
+        icon: achievement.icon,
+        unlockedAt: new Date()
+    });
+
+    console.log(
+        "ACHIEVEMENTS: New badge unlocked:",
+        achievement.id
+    );
+
+    showAchievementToast(achievement);
+
+} else {
+
+    console.log(
+        "ACHIEVEMENTS: Badge already exists:",
+        achievement.id
+    );
+}
+           
+
+        }
+
+        console.log(
+            "Student achievements checked successfully."
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Achievement checking failed at:",
+            currentStep
+        );
+
+        console.error(
+            "Achievement checking error:",
+            error.code,
+            error.message
+        );
+
+    }
+
+}
+/* =========================================
+   LOAD STUDENT ACHIEVEMENTS
+========================================= */
+
+async function loadStudentAchievements(studentId) {
+
+    const container = document.getElementById("studentAchievementsList");
+
+    if (!container || !studentId) return;
+
+    try {
+
+        const badgesRef = collection(
+            db,
+            "studentAchievements",
+            studentId,
+            "badges"
+        );
+
+        const snapshot = await getDocs(badgesRef);
+
+        const unlockedIds = new Set(
+            snapshot.docs.map(document => document.id)
+        );
+        // =========================================
+// UPDATE ACHIEVEMENT SUMMARY
+// =========================================
+
+const totalAchievements = ACHIEVEMENTS.length;
+
+const unlockedCount = ACHIEVEMENTS.filter(
+    achievement => unlockedIds.has(achievement.id)
+).length;
+
+const remainingCount = totalAchievements - unlockedCount;
+
+const completionPercent = totalAchievements > 0
+    ? Math.round((unlockedCount / totalAchievements) * 100)
+    : 0;
+
+// Update summary numbers
+
+document.getElementById("totalAchievementsCount").textContent =
+    totalAchievements;
+
+document.getElementById("unlockedAchievementsCount").textContent =
+    unlockedCount;
+
+document.getElementById("remainingAchievementsCount").textContent =
+    remainingCount;
+
+document.getElementById("achievementCompletionPercent").textContent =
+    completionPercent + "%";
+
+// Update overall progress bar
+
+document.getElementById("achievementOverallProgress").style.width =
+    completionPercent + "%";
+        container.innerHTML = ACHIEVEMENTS.map(achievement => {
+
+            const unlocked = unlockedIds.has(achievement.id);
+
+            return `
+                <article class="xp-achievement-card ${unlocked ? "unlocked" : "locked"}">
+
+                    <div class="xp-achievement-icon">
+                        <i class="${escapeXPHTML(achievement.icon)}"></i>
+                    </div>
+
+                    <div class="xp-achievement-content">
+
+                        <h4>
+                            ${escapeXPHTML(achievement.title)}
+                        </h4>
+
+                        <p>
+                            ${escapeXPHTML(achievement.description)}
+                        </p>
+
+                        <span class="xp-achievement-status">
+                            ${unlocked ? "Unlocked" : "Locked"}
+                        </span>
+
+                    </div>
+
+                </article>
+            `;
+
+        }).join("");
+
+        console.log(
+            "Student achievements displayed:",
+            snapshot.size
+        );
+
+    } catch (error) {
+
+        console.error("Achievement display error:", error);
+
+        container.innerHTML = `
+            <div class="xp-empty-state">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>Unable to load achievements.</p>
+            </div>
+        `;
+
+    }
+}
+/* =========================================
+   AWARD STUDENT XP
+========================================= */
+
+async function awardStudentXP(activityType, activityId, description) {
+
+    const studentId = auth.currentUser?.uid;
+
+    if (!studentId) {
+        console.error("Cannot award XP: Student is not logged in.");
+        return;
+    }
+
+    const XP_REWARDS = {
+        lesson_completed: 10,
+        practice_completed: 15,
+        practice_bonus: 10,
+        mock_exam_completed: 20,
+        weekly_streak: 50
+    };
+
+    const xpAmount = XP_REWARDS[activityType];
+
+    if (!xpAmount) {
+        console.error("Invalid XP activity type:", activityType);
+        return;
+    }
+
+    const transactionId =
+        `${studentId}_${activityType}_${encodeURIComponent(String(activityId))}`;
+
+    const xpRef = doc(db, "studentXP", studentId);
+
+    const transactionRef = doc(
+        db,
+        "xpTransactions",
+        transactionId
+    );
+
+    try {
+
+        await runTransaction(db, async transaction => {
+
+            const existingTransaction =
+                await transaction.get(transactionRef);
+
+            // Prevent duplicate XP rewards
+            if (existingTransaction.exists()) {
+                console.log("XP already awarded for:", activityId);
+                return;
+            }
+
+            const xpSnapshot = await transaction.get(xpRef);
+
+            const currentXP = xpSnapshot.exists()
+                ? Number(xpSnapshot.data().totalXP || 0)
+                : 0;
+
+            const newTotalXP = currentXP + xpAmount;
+
+            let level = "Beginner";
+
+            if (newTotalXP >= 3000) {
+                level = "Expert";
+            } else if (newTotalXP >= 1500) {
+                level = "Advanced";
+            } else if (newTotalXP >= 500) {
+                level = "Intermediate";
+            }
+
+            if (xpSnapshot.exists()) {
+
+                transaction.update(xpRef, {
+                    totalXP: newTotalXP,
+                    level,
+                    updatedAt: serverTimestamp()
+                });
+
+            } else {
+
+                transaction.set(xpRef, {
+                    studentId,
+                    totalXP: newTotalXP,
+                    level,
+                    updatedAt: serverTimestamp()
+                });
+
+            }
+
+            transaction.set(transactionRef, {
+                studentId,
+                xp: xpAmount,
+                activityType,
+                activityId: String(activityId),
+                description,
+                createdAt: serverTimestamp()
+            });
+
+        });
+
+        console.log(
+            `XP reward processed: +${xpAmount} XP (${activityType})`
+        );
+
+    } catch (error) {
+
+        console.error("Student XP reward error:", error);
+
+    }
+
+}
+
+
+/* =========================================
+   AWARD XP FOR PREVIOUSLY COMPLETED LESSONS
+========================================= */
+
+async function backfillCompletedLessonXP(studentId) {
+
+    try {
+
+        const completedLessonsQuery = query(
+            collection(db, "completedLessons"),
+            where("studentId", "==", studentId)
+        );
+
+        const snapshot = await getDocs(completedLessonsQuery);
+
+        console.log(
+            "Previously completed lessons found:",
+            snapshot.size
+        );
+
+        for (const lessonDoc of snapshot.docs) {
+
+            const lesson = lessonDoc.data();
+
+            if (
+                lesson.completed !== true ||
+                !lesson.courseId ||
+                !lesson.lessonId
+            ) {
+                continue;
+            }
+
+            const activityId =
+                `${lesson.courseId}_${lesson.lessonId}`;
+
+            await awardStudentXP(
+                "lesson_completed",
+                activityId,
+                "Completed a course lesson"
+            );
+
+        }
+
+        console.log("Previous lesson XP backfill completed.");
+
+    } catch (error) {
+
+        console.error(
+            "Previous lesson XP backfill error:",
+            error
+        );
+
+    }
+
+}
+/* LOAD STUDENT XP */
+
+/* LOAD STUDENT XP */
+
+async function loadStudentXP() {
+
+    console.log("XP CENTRE: loadStudentXP() started");
+
+    const studentId = auth.currentUser?.uid;
+
+    if (!studentId) {
+        console.log("XP CENTRE: No authenticated student found.");
+        return;
+    }
+
+    try {
+
+        await backfillCompletedLessonXP(studentId);
+
+        await checkAndAwardWeeklyStreak(studentId);
+
+        const xpRef = doc(db, "studentXP", studentId);
+
+        const xpSnapshot = await getDoc(xpRef);
+
+        const totalXP = xpSnapshot.exists()
+            ? Number(xpSnapshot.data().totalXP || 0)
+            : 0;
+
+        console.log("XP CENTRE: Total XP:", totalXP);
+
+        const currentLevel = getXPLevel(totalXP);
+
+        updateXPDisplay(totalXP, currentLevel);
+
+        console.log("XP CENTRE: Checking achievements...");
+
+        await checkStudentAchievements(studentId, totalXP);
+        await loadStudentAchievements(studentId);
+
+        await loadXPHistory(studentId);
+
+    } catch (error) {
+
+        console.error("Unable to load student XP:", error);
+
+    }
+
+}
+/* UPDATE XP DISPLAY */
+
+function updateXPDisplay(totalXP, currentLevel) {
+
+    const totalElement =
+        document.getElementById("studentTotalXP");
+
+    const levelElement =
+        document.getElementById("studentXPLevel");
+
+    const nextLevelElement =
+        document.getElementById("studentNextXPLevel");
+
+    const progressText =
+        document.getElementById("studentXPProgressText");
+
+    const progressBar =
+        document.getElementById("studentXPProgressBar");
+
+    const nextLevelText =
+        document.getElementById("studentXPNextLevelText");
+
+
+    if (totalElement) {
+        totalElement.textContent = `${totalXP.toLocaleString()} XP`;
+    }
+
+    if (levelElement) {
+        levelElement.textContent = currentLevel.name;
+    }
+
+    if (currentLevel.next === null) {
+
+        if (nextLevelElement) {
+            nextLevelElement.textContent = "Max Level";
+        }
+
+        if (progressText) {
+            progressText.textContent = "100%";
+        }
+
+        if (progressBar) {
+            progressBar.style.width = "100%";
+        }
+
+        if (nextLevelText) {
+            nextLevelText.textContent =
+                "Congratulations! You have reached Expert level.";
+        }
+
+        return;
+
+    }
+
+
+    const progress =
+        totalXP - currentLevel.minimum;
+
+    const levelRange =
+        currentLevel.next - currentLevel.minimum;
+
+    const percentage = Math.min(
+        100,
+        Math.max(0, Math.round((progress / levelRange) * 100))
+    );
+
+
+    const nextLevel = XP_LEVELS.find(
+        level => level.minimum === currentLevel.next
+    );
+
+
+    if (nextLevelElement) {
+        nextLevelElement.textContent = nextLevel?.name || "Expert";
+    }
+
+    if (progressText) {
+        progressText.textContent = `${percentage}%`;
+    }
+
+    if (progressBar) {
+        progressBar.style.width = `${percentage}%`;
+    }
+
+    if (nextLevelText) {
+
+        const remainingXP = currentLevel.next - totalXP;
+
+        nextLevelText.textContent =
+            `${remainingXP} XP remaining to reach ${nextLevel?.name || "Expert"}.`;
+
+    }
+
+}
+
+
+/* LOAD XP HISTORY */
+
+async function loadXPHistory(studentId) {
+
+    const activityContainer =
+        document.getElementById("studentXPActivityList");
+
+    if (!activityContainer) return;
+
+    try {
+
+        const historyQuery = query(
+            collection(db, "xpTransactions"),
+            where("studentId", "==", studentId)
+        );
+
+        const snapshot = await getDocs(historyQuery);
+
+        const activities = snapshot.docs.map(document => ({
+            id: document.id,
+            ...document.data()
+        }));
+
+        activities.sort((a, b) => {
+
+            const dateA = a.createdAt?.toMillis?.() || 0;
+            const dateB = b.createdAt?.toMillis?.() || 0;
+
+            return dateB - dateA;
+
+        });
+
+
+        const recentActivities = activities.slice(0, 5);
+
+
+        if (recentActivities.length === 0) {
+
+            activityContainer.innerHTML = `
+                <div class="xp-empty-state">
+                    <i class="fas fa-star"></i>
+                    <p>Your XP activities will appear here.</p>
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        activityContainer.innerHTML = recentActivities.map(activity => {
+
+            const activityIcons = {
+                lesson_completed: "fa-book-open",
+                practice_completed: "fa-clipboard-check",
+                practice_bonus: "fa-award",
+                mock_exam_completed: "fa-file-alt",
+                weekly_streak: "fa-fire"
+            };
+
+            const icon =
+                activityIcons[activity.activityType] || "fa-star";
+
+            const description = escapeXPHTML(
+                activity.description || "Learning activity"
+            );
+
+            const date = escapeXPHTML(
+                formatXPDate(activity.createdAt)
+            );
+
+            const xp = Number(activity.xp) || 0;
+
+
+            return `
+                <div class="xp-activity-item">
+
+                    <div class="xp-activity-details">
+
+                        <span class="xp-activity-icon">
+                            <i class="fas ${icon}"></i>
+                        </span>
+
+                        <div>
+                            <h4>${description}</h4>
+                            <p>${date}</p>
+                        </div>
+
+                    </div>
+
+                    <span class="xp-activity-points">
+                        +${xp} XP
+                    </span>
+
+                </div>
+            `;
+
+        }).join("");
+
+
+    } catch (error) {
+
+        console.error("XP history error:", error);
+
+        activityContainer.innerHTML = `
+            <div class="xp-empty-state">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>Unable to load XP activities.</p>
+            </div>
+        `;
+
+    }
+
+}
+/* =========================================
+   CHECK AND AWARD 7-DAY LEARNING STREAK
+========================================= */
+
+async function checkAndAwardWeeklyStreak(studentId) {
+
+    try {
+
+        const historyQuery = query(
+            collection(db, "xpTransactions"),
+            where("studentId", "==", studentId)
+        );
+
+        const snapshot = await getDocs(historyQuery);
+
+        // Only genuine learning activities count.
+        const learningActivities = snapshot.docs
+            .map(document => document.data())
+            .filter(activity =>
+                ["lesson_completed", "practice_completed"]
+                    .includes(activity.activityType)
+            );
+
+        // Convert activity timestamps into unique calendar days.
+        const uniqueDays = new Set();
+
+        learningActivities.forEach(activity => {
+
+            const date = toDate(activity.createdAt);
+
+            if (!date) return;
+
+            const dateKey = [
+                date.getFullYear(),
+                String(date.getMonth() + 1).padStart(2, "0"),
+                String(date.getDate()).padStart(2, "0")
+            ].join("-");
+
+            uniqueDays.add(dateKey);
+
+        });
+
+        // Convert unique days into sorted dates.
+        const learningDays = [...uniqueDays]
+            .map(day => new Date(`${day}T00:00:00`))
+            .sort((a, b) => a - b);
+
+        if (learningDays.length < 7) return;
+
+        // Find the latest consecutive learning streak.
+        let streak = 1;
+        let streakStart = learningDays[learningDays.length - 1];
+
+        for (let i = learningDays.length - 1; i > 0; i--) {
+
+            const currentDay = learningDays[i];
+            const previousDay = learningDays[i - 1];
+
+            const difference =
+                (currentDay - previousDay) / (1000 * 60 * 60 * 24);
+
+            if (difference === 1) {
+
+                streak++;
+                streakStart = previousDay;
+
+            } else {
+
+                break;
+
+            }
+
+        }
+
+        // Allow the streak to end today or yesterday.
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const latestLearningDay =
+            learningDays[learningDays.length - 1];
+
+        const daysSinceLastActivity =
+            (today - latestLearningDay) / (1000 * 60 * 60 * 24);
+
+        if (daysSinceLastActivity > 1) return;
+
+        if (streak < 7) return;
+
+        // One reward per continuous streak.
+        const streakStartId = [
+            streakStart.getFullYear(),
+            String(streakStart.getMonth() + 1).padStart(2, "0"),
+            String(streakStart.getDate()).padStart(2, "0")
+        ].join("-");
+
+        await awardStudentXP(
+            "weekly_streak",
+            `streak_${streakStartId}`,
+            "Completed a 7-day learning streak"
+        );
+
+        console.log("7-day learning streak checked.");
+
+    } catch (error) {
+
+        console.error("Learning streak check error:", error);
+
+    }
+
+}
 /* ============================================================
    2. GENERAL HELPERS
 ============================================================ */
@@ -520,12 +1504,11 @@ async function loadAllStudentData() {
         ["Completed lessons", loadCompletedLessons],
         ["Announcements", loadStudentAnnouncements],
         ["Notifications", loadStudentNotifications],
-
-        // Past Questions
         ["Past Questions", loadStudentPastQuestions],
+        ["Practice Questions", loadStudentPracticeQuestions],
 
-        // Practice Questions
-        ["Practice Questions", loadStudentPracticeQuestions]
+        // LearnSphere XP
+        ["Student XP", loadStudentXP]
     ];
 
     const responses = await Promise.allSettled(
@@ -4796,7 +5779,7 @@ on("practiceNextBtn", "click", () => {
    50. SUBMIT PRACTICE SESSION
 ============================================================ */
 
-on("submitPracticeBtn", "click", () => {
+on("submitPracticeBtn", "click", async () => {
 
     console.log("SUBMIT PRACTICE BUTTON CLICKED");
 
@@ -4941,6 +5924,28 @@ on("submitPracticeBtn", "click", () => {
 
         // STEP 8: Render answer review
         renderPracticeReview();
+        // STEP 8.1: Award practice completion XP
+
+const practiceActivityId = `practice_${Date.now()}`;
+
+await awardStudentXP(
+    "practice_completed",
+    practiceActivityId,
+    "Completed a practice session"
+);
+
+
+// STEP 8.2: Award performance bonus
+
+if (percentage >= 70) {
+
+    await awardStudentXP(
+        "practice_bonus",
+        `${practiceActivityId}_bonus`,
+        `Scored ${percentage}% in practice`
+    );
+
+}
 
         // STEP 9: Disable submission button
         const submitButton = $("submitPracticeBtn");
@@ -6303,3 +7308,193 @@ console.error("Error message:", error.message);
     }
 
 });
+// ==========================================
+// ACHIEVEMENT NOTIFICATION QUEUE
+// ==========================================
+
+let achievementToastQueue = [];
+let isAchievementToastVisible = false;
+
+
+// ADD ACHIEVEMENT TO QUEUE
+function showAchievementToast(achievement) {
+
+    achievementToastQueue.push(achievement);
+
+    displayNextAchievementToast();
+}
+
+
+// DISPLAY NEXT NOTIFICATION
+function displayNextAchievementToast() {
+
+    if (isAchievementToastVisible) return;
+
+    if (achievementToastQueue.length === 0) return;
+
+    const toast = document.getElementById("achievementUnlockToast");
+    const title = document.getElementById("achievementToastTitle");
+    const description = document.getElementById("achievementToastDescription");
+
+    if (!toast || !title || !description) return;
+
+    const achievement = achievementToastQueue.shift();
+
+    title.textContent = achievement.title;
+    description.textContent = achievement.description;
+
+    isAchievementToastVisible = true;
+
+    toast.classList.add("show");
+    // Play achievement celebration sound
+playAchievementSound();
+
+    clearTimeout(window.achievementToastTimer);
+
+    window.achievementToastTimer = setTimeout(() => {
+        closeAchievementToast();
+    }, 6000);
+}
+
+
+// CLOSE CURRENT NOTIFICATION
+function closeAchievementToast() {
+
+    const toast = document.getElementById("achievementUnlockToast");
+
+    if (!toast || !isAchievementToastVisible) return;
+
+    clearTimeout(window.achievementToastTimer);
+
+    toast.classList.remove("show");
+
+    isAchievementToastVisible = false;
+
+    setTimeout(() => {
+        displayNextAchievementToast();
+    }, 400);
+}
+
+
+// MAKE FUNCTIONS ACCESSIBLE
+window.showAchievementToast = showAchievementToast;
+window.closeAchievementToast = closeAchievementToast;
+// ==========================================
+// ACHIEVEMENT UNLOCK SOUND EFFECT
+// ==========================================
+
+async function playAchievementSound() {
+
+    // Check whether achievement sound is enabled
+    if (localStorage.getItem("achievementSoundEnabled") === "false") {
+        return;
+    }
+
+    try {
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContext) return;
+
+        // Reuse the existing AudioContext
+        if (!window.achievementAudioContext) {
+            window.achievementAudioContext = new AudioContext();
+        }
+
+        const audioContext = window.achievementAudioContext;
+
+        // Resume audio if the browser suspended it
+        if (audioContext.state === "suspended") {
+            await audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.type = "sine";
+
+        const now = audioContext.currentTime;
+
+        // Three-tone celebration sound
+        oscillator.frequency.setValueAtTime(659, now);
+        oscillator.frequency.setValueAtTime(784, now + 0.15);
+        oscillator.frequency.setValueAtTime(1046, now + 0.30);
+
+        gainNode.gain.setValueAtTime(0.001, now);
+        gainNode.gain.linearRampToValueAtTime(0.12, now + 0.05);
+        gainNode.gain.setValueAtTime(0.12, now + 0.35);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+        oscillator.start(now);
+        oscillator.stop(now + 0.65);
+
+        oscillator.onended = () => {
+            oscillator.disconnect();
+            gainNode.disconnect();
+        };
+
+    } catch (error) {
+
+        console.error("Achievement sound error:", error);
+
+    }
+}
+
+window.playAchievementSound = playAchievementSound;
+// ==========================================
+// ACHIEVEMENT SOUND TOGGLE
+// ==========================================
+
+function initializeAchievementSoundToggle() {
+
+    const toggleButton = document.getElementById("achievementSoundToggle");
+
+    if (!toggleButton) return;
+
+    const icon = toggleButton.querySelector("i");
+    const text = toggleButton.querySelector("span");
+
+    let soundEnabled = localStorage.getItem("achievementSoundEnabled") !== "false";
+
+    function updateSoundButton() {
+
+        if (soundEnabled) {
+
+            icon.className = "fas fa-volume-up";
+            text.textContent = "Sound ON";
+
+            toggleButton.classList.add("sound-enabled");
+            toggleButton.classList.remove("sound-disabled");
+
+        } else {
+
+            icon.className = "fas fa-volume-mute";
+            text.textContent = "Sound OFF";
+
+            toggleButton.classList.remove("sound-enabled");
+            toggleButton.classList.add("sound-disabled");
+
+        }
+    }
+
+    updateSoundButton();
+
+    toggleButton.addEventListener("click", () => {
+
+        soundEnabled = !soundEnabled;
+
+        localStorage.setItem(
+            "achievementSoundEnabled",
+            soundEnabled
+        );
+
+        updateSoundButton();
+
+    });
+
+}
+
+initializeAchievementSoundToggle();

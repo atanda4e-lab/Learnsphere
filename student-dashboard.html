@@ -636,7 +636,200 @@
                     </div>
 
                 </div>
+                    <!-- ==================================
+     LEARNSPHERE XP CENTRE
+=================================== -->
+<button
+    type="button"
+    id="achievementSoundToggle"
+    class="achievement-sound-toggle">
 
+    <i class="fas fa-volume-up"></i>
+    <span>Sound ON</span>
+
+</button>
+
+<div class="content-card xp-centre-card">
+
+    <div class="xp-centre-header">
+
+        <div>
+            <span class="page-tag">YOUR ACHIEVEMENTS</span>
+            <h2>LearnSphere XP Centre</h2>
+            <p>Learn more, earn XP and unlock new levels.</p>
+        </div>
+
+        <div class="xp-trophy-icon">
+            <i class="fas fa-trophy"></i>
+        </div>
+
+    </div>
+
+
+    <div class="xp-overview-grid">
+
+        <!-- TOTAL XP -->
+
+        <div class="xp-stat-box">
+
+            <span class="xp-stat-icon">
+                <i class="fas fa-star"></i>
+            </span>
+
+            <div>
+                <p>Total XP</p>
+                <h2 id="studentTotalXP">0 XP</h2>
+            </div>
+
+        </div>
+
+
+        <!-- CURRENT LEVEL -->
+
+        <div class="xp-stat-box">
+
+            <span class="xp-stat-icon">
+                <i class="fas fa-medal"></i>
+            </span>
+
+            <div>
+                <p>Current Level</p>
+                <h2 id="studentXPLevel">Beginner</h2>
+            </div>
+
+        </div>
+
+
+        <!-- NEXT LEVEL -->
+
+        <div class="xp-stat-box">
+
+            <span class="xp-stat-icon">
+                <i class="fas fa-flag-checkered"></i>
+            </span>
+
+            <div>
+                <p>Next Level</p>
+                <h2 id="studentNextXPLevel">Intermediate</h2>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- XP PROGRESS -->
+
+    <div class="xp-progress-section">
+
+        <div class="xp-progress-heading">
+
+            <span>Level Progress</span>
+
+            <strong id="studentXPProgressText">0%</strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div
+                class="progress-fill"
+                id="studentXPProgressBar">
+            </div>
+
+        </div>
+
+        <p id="studentXPNextLevelText">
+            Keep learning to reach your next level!
+        </p>
+
+    </div>
+
+
+    <!-- RECENT XP ACTIVITY -->
+
+    <div class="xp-activity-section">
+
+        <div class="section-heading">
+
+            <div>
+                <h3>Recent XP Activity</h3>
+                <p>See how you're earning points.</p>
+            </div>
+
+            <i class="fas fa-history"></i>
+
+        </div>
+
+<!-- ACHIEVEMENTS & BADGES -->
+
+<div class="xp-achievements-section">
+
+    <div class="xp-section-heading">
+        <h3>
+            <i class="fas fa-trophy"></i>
+            Achievements & Badges
+        </h3>
+
+        <p>Track your learning milestones and rewards.</p>
+    </div>
+    <!-- ACHIEVEMENT SUMMARY -->
+
+<div class="xp-achievement-summary">
+
+    <div class="xp-summary-card">
+        <span>Total Achievements</span>
+        <h3 id="totalAchievementsCount">8</h3>
+    </div>
+
+    <div class="xp-summary-card">
+        <span>Unlocked</span>
+        <h3 id="unlockedAchievementsCount">0</h3>
+    </div>
+
+    <div class="xp-summary-card">
+        <span>Remaining</span>
+        <h3 id="remainingAchievementsCount">8</h3>
+    </div>
+
+    <div class="xp-summary-card">
+        <span>Completion</span>
+        <h3 id="achievementCompletionPercent">0%</h3>
+    </div>
+
+</div>
+
+<div class="xp-achievement-overall-progress">
+    <div
+        class="xp-achievement-overall-fill"
+        id="achievementOverallProgress">
+    </div>
+</div>
+    <div id="studentAchievementsList" class="xp-achievements-grid">
+
+        <div class="xp-empty-state">
+            <i class="fas fa-medal"></i>
+            <p>Loading your achievements...</p>
+        </div>
+
+    </div>
+
+</div>
+        <div id="studentXPActivityList">
+
+            <div class="xp-empty-state">
+
+                <i class="fas fa-star"></i>
+
+                <p>Your XP activities will appear here.</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
 
                 <!-- ==================================
                      CONTINUE LEARNING
@@ -2403,6 +2596,42 @@
         type="module"
         src="student-dashboard.js">
     </script>
+    <!-- ACHIEVEMENT UNLOCK NOTIFICATION -->
 
+<div
+    id="achievementUnlockToast"
+    class="achievement-unlock-toast"
+    role="status"
+    aria-live="polite">
+
+    <div class="achievement-toast-icon">
+        <i class="fas fa-trophy"></i>
+    </div>
+
+    <div class="achievement-toast-content">
+
+        <span>ACHIEVEMENT UNLOCKED!</span>
+
+        <h3 id="achievementToastTitle">
+            First Steps
+        </h3>
+
+        <p id="achievementToastDescription">
+            You've reached a new milestone!
+        </p>
+
+    </div>
+
+    <button
+        type="button"
+        class="achievement-toast-close"
+        onclick="closeAchievementToast()"
+        aria-label="Close notification">
+
+        &times;
+
+    </button>
+
+</div>
 </body>
 </html>
